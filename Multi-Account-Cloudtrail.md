@@ -59,8 +59,6 @@ graph TB;
 		- cloudTrailS3BucketName: `{{accountId}}-cloudtrail-org-bucket`, where `{{accountId}}` is the AWS Account ID where the previous template was deployed to.
 6. Verify the data is being ingested.  The easiest way to do this is to wait a few minutes, then run a search like `index={{destinationIndex}} sourcetype=aws:cloudtrail | head 100`, where `{{destinationIndex}}` is the destination index selected in step 3.
 
-## Example Deployment Screenshots via AWS Console
-
 
 ## Example Deployment Code via AWS CLI
 - Deploy cloudTrailInS3ToSplunk.yml: 
@@ -72,9 +70,18 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-cloudtrai
 aws cloudformation create-stack --region us-west-2 --stack-name splunk-cloudtrail-ingest-org --template-body file://cloudTrailToS3.yml --parameters ParameterKey=stage,ParameterValue=prod ParameterKey=contact,ParameterValue=jsmith ParameterKey=cloudTrailS3BucketName,ParameterValue=012345678901-cloudtrail-org-bucket
 ````
 
+## Example Deployment Screenshots via AWS Console
+- Deploy cloudTrailInS3ToSplunk.yml: 
+<img width="1272" alt="CleanShot 2022-05-16 at 15 20 29@2x" src="https://user-images.githubusercontent.com/2223909/168692363-80f7f14a-fe8b-4af4-9b6d-908352e978d7.png">
+
+
+- Deploy cloudTrailToS3.yml: 
+<img width="1271" alt="CleanShot 2022-05-16 at 15 21 33@2x" src="https://user-images.githubusercontent.com/2223909/168692345-916a55c3-7f80-4884-add3-cc9fa34fa04e.png">
+
 
 ## Troubleshooting Steps
 - If data is being sent to Splunk:
+
 	- Verify that the CloudFormation tempates deployed correctly.
 	- Verify that the correct HEC token and correct HEC endpoint were selected.
 	- Verify that the firewall or IP allowlist was opened for the correct source IP.
