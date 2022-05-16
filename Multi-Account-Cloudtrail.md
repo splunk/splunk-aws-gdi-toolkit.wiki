@@ -4,7 +4,7 @@
 
 ## CloudTrail Data Ingestion Overview
 
-Using this toolkit, an Organization-wide Trail is created, with events being sent to a single S3 bucket.  From there, a Lambda function is invoked to retrieve the events from the S3 bucket, uncompress them, format them appropriatly for Splunk, then send the events to a Kinesis Data Firehose.  Kinesis Data Firehose forwards the events to Splunk over the HTTP Event Collector (HEC).
+Using this toolkit, an Organization-wide Trail is created, with events being sent to a single S3 bucket.  From there, a Lambda function is invoked to retrieve the events from the S3 bucket, uncompress them, format them appropriately for Splunk, then send the events to a Kinesis Data Firehose.  Kinesis Data Firehose forwards the events to Splunk over the HTTP Event Collector (HEC).
 
 ```mermaid
 graph TB;
@@ -29,11 +29,42 @@ graph TB;
     kdf-->|On failure sending to Splunk|s3Backsplash
 ```
 
+## Deployment Instructions
+1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/)
+	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or search head cluster
+	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s)
+2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose
+	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.
+	- If you use Splunk Cloud, you'll want to add those IP ranges to the HEC feature in the IP allowlist
+	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
+3. Create a HEC token with [Indexer acknowledgment](https://docs.splunk.com/Documentation/SplunkCloud/8.2.2202/Data/AboutHECIDXAck) turned on, in Splunk to ingest the CloudTrail events.
+	- Make sure to enable indexer acknowledgment.
+	- Set the sourcetype to `aws:cloudtrail`
+	- Select an index you want to send data to.
+	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
+	If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
+4. Deploy the [cloudTrailInS3ToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/multi-account-cloudtrail/Multi-Account%20-%20CloudTrail/cloudTrailInS3ToSplunk.yml) CloudFormation Template.
+	- This will create the necessary resources to pick up the CloudTrail events in an S3 bucket and send them to Splunk.
+	- There are several parameters that need to get populated, that may need further explanation:
+		- contact: Username or email address for AWS resource tagging purposes.
+		- splunkHECEndpoint: Event endpoint of the receiving Splunk server.
+			- For Splunk Cloud, this will be `https://http-inputs-firehose-{{stackName}}.splunkcloud.com:443`, where `stackName` is the name of your Splunk Cloud stack.
+			- For non-Splunk Cloud deployments, consult with your Splunk Architect or Splunk Admin.
+		- splunkHECToken: The value of the HEC token from step 3.
+5. Deploy the [cloudTrailToS3.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/Multi-Account%20-%20CloudTrail/cloudTrailToS3.yml) CloudFormation Template.  We recommend deploying this in the AWS Security Account.
+	- This will create the Organization trail.
+	- There are several parameters that need to get populated, that may need further explanation:
+		- contact: Username or email address for AWS resource tagging purposes.
+		- cloudTrailS3BucketName: `{{accountId}}-cloudtrail-org-bucket`, where `{{accountId}}` is the AWS Account ID where the previous template was deployed to.
+
+
 ## FAQ
-- Why is there no encryption for the SQS queue?  Because [Cloudformation doesn't support SQS-SSE yet](https://github.com/aws-cloudformation/cloudformation-coverage-roadmap/issues/989), and KMS encryption hasn't been build out in the CloudFormation tempates yet.
+- Why is there no encryption for the SQS queue?  Because [Cloudformation doesn't support SQS-SSE yet](https://github.com/aws-cloudformation/cloudformation-coverage-roadmap/issues/989), and KMS encryption hasn't been build-out in the CloudFormation templates yet.
 - Why SQS then Lambda instead of just S3-->Lambda?  For the batching features that the SQS-Lambda integration provides, to reduce Lambda invocations and therefore reduce costs.
 - Why not use CloudWatch Logs, then send to Firehose from CloudWatch Logs?  CloudWatch Logs can get expensive and we wanted to keep costs for this solution down.
 
 ## Design decisions
-- Event driven architecture to only use resources when needed.
-- Decouple as much as possible to allow for better scaling and troubleshoot.  This was done by having clear demarcation points inside of the microservices such as CloudTrail-->S3, S3-->SQS, Lambda-->Firehose.
+- Event-driven architecture to only use resources when needed.
+- Decouple as much as possible to allow for better scaling and troubleshooting.  This was done by having clear demarcation points inside of the microservices such as CloudTrail-->S3, S3-->SQS, Lambda-->Firehose.
+- AWS Account ID was included in the bucket name because the S3 bucket name needs to be globally-unique across all AWS accounts.
