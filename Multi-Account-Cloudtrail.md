@@ -7,7 +7,7 @@
 Using this toolkit, an Organization-wide Trail is created, with events being sent to a single S3 bucket.  From there, a Lambda function is invoked to retrieve the events from the S3 bucket, uncompress them, format them appropriatly for Splunk, then send the events to a Kinesis Data Firehose.  Kinesis Data Firehose forwards the events to Splunk over the HTTP Event Collector (HEC).
 
 ```mermaid
-graph TB
+graph TB;
 	subgraph AWS Security Account
 	orgTrail[Organizational-level CloudTrail Trail];
 	end
@@ -16,15 +16,13 @@ graph TB
 	sqs[SQS Queue]
 	lambda[Lambda Function]
 	kdf[Kinesis Data Firehose]
-	s3Bucket-->sqs
-	sqs-->lambda
-	lambda-->sqs
-	s3Bucket-->lambda
-	lambda-->kdf
+	s3Bucket-->|Message on object Put|sqs
+	sqs-->|Lambda retrieves SQS messages|lambda
+	lambda-->|Lambda deletes messages when processed|sqs
+	s3Bucket-->|Lambda retireves CloudTrail files|lambda
+	lambda-->|PutRecordBatch|kdf
 	end
 	splunk[Splunk]
-	orgTrail-->s3Bucket
-	kdf-->splunk
+	orgTrail-->|S3 Put|s3Bucket
+	kdf-->|HEC|splunk
 ```
-
-
