@@ -8,3 +8,9 @@ The goals of this toolkit are to:
 - Combine the best of [Splunk Cloud Data Manager](https://docs.splunk.com/Documentation/DM/latest/User/About), [Splunk Trumpet](https://github.com/splunk/splunk-aws-project-trumpet), and [Grand Central](https://splunkbase.splunk.com/app/5157/).
 
 PRs are open, and feel free to reach out to me over the [Splunk Usergroups Slack](https://docs.splunk.com/Documentation/Community/current/community/Chat) if you have questions, comments, or concerns!
+
+
+## Wiki index
+- [Single AWS Account Ingestion](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Single-AWS-Account-Ingestion)
+- [Multi-Account - CloudTrail](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Multi-Account-CloudTrail)
+- [Splunk Cloud Data Manager](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Splunk-Cloud-Data-Manager)
