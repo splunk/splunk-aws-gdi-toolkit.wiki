@@ -14,3 +14,18 @@ PRs are open, and feel free to reach out to me over the [Splunk Usergroups Slack
 - [Single AWS Account Ingestion](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Single-AWS-Account-Ingestion)
 - [Multi-Account - CloudTrail](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Multi-Account-CloudTrail)
 - [Splunk Cloud Data Manager](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Splunk-Cloud-Data-Manager)
+
+## When to use Splunk Data Manager or Splunk AWS GDI Toolkit
+```mermaid
+graph TD;
+	start([Start here])
+	usingOrg{Are you using AWS Organization and/or Landing Zones?}
+	costOrLtency{Do you want to minimize lowering cost or data latency?}
+	SCDM([Use Data Manager, referencing the CloudFormation Templates here for prerequisites])
+	sAWSGDITK([Use the CoudFormation Templates here])
+	start-->usingOrg
+	usingOrg-->|No|costOrLtency
+	costOrLtency-->|Minimize latency|SCDM
+	costOrLtency-->|Minimize cost|sAWSGDITK
+	usingOrg-->|Yes|sAWSGDITK
+```
