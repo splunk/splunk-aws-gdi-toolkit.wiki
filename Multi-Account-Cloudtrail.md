@@ -6,28 +6,7 @@
 
 Using this toolkit, an Organization-wide Trail is created, with events being sent to a single S3 bucket.  From there, a Lambda function is invoked to retrieve the events from the S3 bucket, uncompress them, format them appropriately for Splunk, then send the events to a Kinesis Data Firehose.  Kinesis Data Firehose forwards the events to Splunk over the HTTP Event Collector (HEC).
 
-```mermaid
-graph TB;
-	subgraph AWS Security Account
-	orgTrail[Organizational-level CloudTrail Trail];
-	end
-	subgraph AWS Log Archive Account
-	s3Bucket[(CloudTrail S3 Bucket)]
-    s3Backsplash[(Firehose Backsplash Bucket)]
-	sqs[SQS Queue]
-	lambda[Lambda Function]
-	kdf[Kinesis Data Firehose]
-	s3Bucket-->|Message on object Put|sqs
-	sqs-->|Lambda retrieves SQS messages|lambda
-	lambda-->|Lambda deletes messages when processed|sqs
-	s3Bucket-->|Lambda retireves CloudTrail files|lambda
-	lambda-->|PutRecordBatch|kdf
-	end
-	splunk[Splunk]
-	orgTrail-->|S3 Put|s3Bucket
-	kdf-->|HEC|splunk
-    kdf-->|On failure sending to Splunk|s3Backsplash
-```
+[![](https://mermaid.ink/img/pako:eNp1Uslu3DAM_RVCpxTInHKbAgFmsiBAUmRxgB7sOXAkjq1alhwtKdI4_156SUZAUR8sm3x875HUu5BOkViL2mPfwPP2e2WrGNJ-_t_8LKAgmbyOb7CR0iUbR4Dz9bNHbcp7X6PVfzBqZ9GsDL2SgQvjkpryML13EylZ9Q_3nath42WjXymnD2fbJFuK5UlGVZzBHP22qyzwwyiUbegNhqY8udaeGhcIjsEMz5wvoSweC3hMlGiKGOz2Csu76YDrZOXYxZRq1aG81ZaCDnCJkbML-y63t1qdDz8oBKwJnAW3_0UywkOKA4stmiNmUfAUveYBBRh9dHNhGGYbR0NZhSJDkfGfWPjdkIXeO8kBUl8ymZ-jFjsetbIJHrT5jx57fiLpvNpilM3A7ecb602ybVlMxy5f_1jKa5k6Xjws0xszN1cXw1w772sJ31s4cG3yBIEVtK0hOpjZh3yn4lR05DvUiu_n-8hRidhQR5VY86dC31aish-MS73CSFdKszWxPqAJdCowRVe8WSnW0Sf6BF1q5PvXLaiPv-kOGo8)](https://mermaid.live/edit#pako:eNp1Uslu3DAM_RVCpxTInHKbAgFmsiBAUmRxgB7sOXAkjq1alhwtKdI4_156SUZAUR8sm3x875HUu5BOkViL2mPfwPP2e2WrGNJ-_t_8LKAgmbyOb7CR0iUbR4Dz9bNHbcp7X6PVfzBqZ9GsDL2SgQvjkpryML13EylZ9Q_3nath42WjXymnD2fbJFuK5UlGVZzBHP22qyzwwyiUbegNhqY8udaeGhcIjsEMz5wvoSweC3hMlGiKGOz2Csu76YDrZOXYxZRq1aG81ZaCDnCJkbML-y63t1qdDz8oBKwJnAW3_0UywkOKA4stmiNmUfAUveYBBRh9dHNhGGYbR0NZhSJDkfGfWPjdkIXeO8kBUl8ymZ-jFjsetbIJHrT5jx57fiLpvNpilM3A7ecb602ybVlMxy5f_1jKa5k6Xjws0xszN1cXw1w772sJ31s4cG3yBIEVtK0hOpjZh3yn4lR05DvUiu_n-8hRidhQR5VY86dC31aish-MS73CSFdKszWxPqAJdCowRVe8WSnW0Sf6BF1q5PvXLaiPv-kOGo8)
 
 ## Deployment Instructions
 1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).
