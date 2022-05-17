@@ -17,3 +17,18 @@ PRs are open, and feel free to reach out to me over the [Splunk Usergroups Slack
 
 ## When to use Splunk Data Manager or Splunk AWS GDI Toolkit
 [![](https://mermaid.ink/img/pako:eNp9UsFuwjAM_RUrJyaBdu-kTYhu0zQYhzJNG93BakyJ1iZdkgpBy7_PaYEhDpwSPT8_-72kEZmRJCKRW6zWsIjvUp1659H6wTIJB6zJ0vdNgGundD63eTO2BFtTQwfA-CMBRlGrHXplNKCWt8bClM9Q_zKa3MM-KGTG-bmdetLZtolNJ7JB7cEbKJVWpdoRFGZDNjQGNrCQRI9QYNfV6ySTeDZYvjuCONRmqDEnOwRLK95WZ6Hbrwkmhanlk7Flv9iCyirouM4UrFi7snz7rZVTDPc2HRt6jl8Wr_2ETueKzKEpZDUa3R8zOs-L4fbNtOfmL8MIlNkpgN5qG1xeJYZCe1r3cuQnuf-iGIqS2ICS_NhNqgFSwc5KSkXEV4n2JxWp3jOvrjhwepTKGyuiFRaOhgJrb5KtzkTkbU1HUqyQP055YO3_ANP5170)](https://mermaid.live/edit#pako:eNp9UsFuwjAM_RUrJyaBdu-kTYhu0zQYhzJNG93BakyJ1iZdkgpBy7_PaYEhDpwSPT8_-72kEZmRJCKRW6zWsIjvUp1659H6wTIJB6zJ0vdNgGundD63eTO2BFtTQwfA-CMBRlGrHXplNKCWt8bClM9Q_zKa3MM-KGTG-bmdetLZtolNJ7JB7cEbKJVWpdoRFGZDNjQGNrCQRI9QYNfV6ySTeDZYvjuCONRmqDEnOwRLK95WZ6Hbrwkmhanlk7Flv9iCyirouM4UrFi7snz7rZVTDPc2HRt6jl8Wr_2ETueKzKEpZDUa3R8zOs-L4fbNtOfmL8MIlNkpgN5qG1xeJYZCe1r3cuQnuf-iGIqS2ICS_NhNqgFSwc5KSkXEV4n2JxWp3jOvrjhwepTKGyuiFRaOhgJrb5KtzkTkbU1HUqyQP055YO3_ANP5170)
+
+Mermaid code:
+```mermaid
+graph TD;
+	start([Start here])
+	usingOrg{Are you using AWS Organization and/or Landing Zones?}
+	costOrLtency{Do you want to minimize lowering cost or data latency?}
+	SCDM([Use Data Manager, referencing the CloudFormation Templates here for prerequisites])
+	sAWSGDITK([Use the CoudFormation Templates here])
+	start-->usingOrg
+	usingOrg-->|No|costOrLtency
+	costOrLtency-->|Minimize latency|SCDM
+	costOrLtency-->|Minimize cost|sAWSGDITK
+	usingOrg-->|Yes|sAWSGDITK
+```
