@@ -78,10 +78,15 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-cloudtrai
 - Deploy cloudTrailToS3.yml: 
 <img width="1271" alt="CleanShot 2022-05-16 at 15 21 33@2x" src="https://user-images.githubusercontent.com/2223909/168692345-916a55c3-7f80-4884-add3-cc9fa34fa04e.png">
 
+## Uninstallation Instructions
+1. Delete the CloudFormation stack that deployed the resources in cloudTrailToS3.yml.
+2. Empty the bucket named `{{accountId}}-cloudtrail-org-bucket` of all files.
+3. Delete the CloudFormation stack that deployed the resources in cloudTrailInS3ToSplunk.yml.
+4. Delete the HEC token that was deployed to Splunk to ingest the `aws:cloudtrail` data.
+5. Remove any firewall exceptions that were created for Kinesis Data Firehose to send to Splunk over HEC.
 
 ## Troubleshooting Steps
 - If data is being sent to Splunk:
-
 	- Verify that the CloudFormation tempates deployed correctly.
 	- Verify that the correct HEC token and correct HEC endpoint were selected.
 	- Verify that the firewall or IP allowlist was opened for the correct source IP.
