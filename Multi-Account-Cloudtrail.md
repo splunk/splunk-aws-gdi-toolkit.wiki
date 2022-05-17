@@ -87,7 +87,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-cloudtrai
 
 ## Troubleshooting Steps
 - If data is being sent to Splunk:
-	- Verify that the CloudFormation tempates deployed correctly.
+	- Verify that the CloudFormation templates deployed correctly.
 	- Verify that the correct HEC token and correct HEC endpoint were selected.
 	- Verify that the firewall or IP allowlist was opened for the correct source IP.
 - If you're unable to deploy the CloudFormation templates:
@@ -99,6 +99,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-cloudtrai
 - Why is there no encryption for the SQS queue?  Because [Cloudformation doesn't support SQS-SSE yet](https://github.com/aws-cloudformation/cloudformation-coverage-roadmap/issues/989), and KMS encryption hasn't been build-out in the CloudFormation templates yet.
 - Why SQS then Lambda instead of just S3-->Lambda?  For the batching features that the SQS-Lambda integration provides, to reduce Lambda invocations and therefore reduce costs.
 - Why not use CloudWatch Logs, then send to Firehose from CloudWatch Logs?  CloudWatch Logs can get expensive and we wanted to keep costs for this solution down.
+- How can I see statistics about data coming in through CloudTrail?  There's [code for a dashboard located that you can use](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/Multi-Account%20-%20CloudTrail/cloudTrailSplunkDashboard.json).
 
 ## Design decisions
 - Event-driven architecture to only use resources when needed.
