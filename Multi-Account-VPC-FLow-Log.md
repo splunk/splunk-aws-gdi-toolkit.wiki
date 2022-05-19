@@ -85,9 +85,12 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflow -
 
 ## Example Deployment Code via AWS CLI
 - Deploy vpcFlowLogInS3ToSplunk.yml: 
+<img width="1273" alt="CleanShot 2022-05-19 at 10 09 05@2x" src="https://user-images.githubusercontent.com/2223909/169358345-98c976a6-9f2c-407b-af97-0d5b377ed46d.png">
 
 
 - Deploy vpcFlowLogToS3.yml: 
+<img width="638" alt="CleanShot 2022-05-19 at 10 09 56@2x" src="https://user-images.githubusercontent.com/2223909/169358367-b0883e93-7df3-46fc-b326-cd1b0b75c983.png">
+
 
 
 ## FAQ
