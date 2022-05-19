@@ -101,9 +101,13 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflow -
 
 
 ## FAQ
-- How can I capture events from multiple VPCs, or multiple AWS accounts?
-- Where can flow logs be created?
-- I want to capture all of the traffic inside of a VPC.  Where should I create the flow log?
-- I want to capture all of the traffic inside of a subnet.  Where should I create the flow log?
-- I want to capture all of the traffic for a specific host.  Where should I create the flow log?
-- What sources can flow logs originate from?
+- How can I capture events from multiple VPCs, or multiple AWS accounts?  You'll need to deploy the vpcFlowLogToS3.yml template into each VPC you want to capture flow logs from.  It's not possible to (easily) create flow logs for every VPC in an account or Organization.
+- Where can flow logs be created?  VPC Flow Logs can be created at either the VPC level (to capture all network traffic inside of a VPC including inside of subnets and to/from each ENI in that VPC), subnet level (to capture all network traffic inside of a subnet and to/from each ENI in that subnet), or ENI level (to capture all network traffic to/from that particular ENI).
+- I want to capture all of the traffic inside of a VPC.  Where should I create the flow log?  At the VPC level, specifying a VPC ID in the resourceId paramter of vpcFlowLogToS3.yml.
+- I want to capture all of the traffic inside of a subnet.  Where should I create the flow log?  At the subnet level, specifying a subnet ID in the resourceId paramter of vpcFlowLogToS3.yml.
+- I want to capture all of the traffic for a specific host.  Where should I create the flow log?  At the ENI level, specifying a ENI ID in the resourceId paramter of vpcFlowLogToS3.yml.
+
+## Design decisions
+- Event-driven architecture to only use resources when needed.
+- Decouple as much as possible to allow for better scaling and troubleshooting.  This was done by having clear demarcation points inside of the microservices such as VPC flow-->S3, S3-->SQS, Lambda-->Firehose.
+- AWS Account ID was included in the bucket name because the S3 bucket name needs to be globally-unique across all AWS accounts.
