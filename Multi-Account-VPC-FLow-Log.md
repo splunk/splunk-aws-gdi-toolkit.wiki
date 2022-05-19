@@ -92,6 +92,13 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflow -
 <img width="638" alt="CleanShot 2022-05-19 at 10 09 56@2x" src="https://user-images.githubusercontent.com/2223909/169358367-b0883e93-7df3-46fc-b326-cd1b0b75c983.png">
 
 
+## Uninstallation Instructions
+1. Delete the CloudFormation stack that deployed the resources in vpcFlowLogToS3.yml.
+2. Empty the bucket named `{{accountId}}-vpcflowlog-bucket` of all files.
+3. Delete the CloudFormation stack that deployed the resources in vpcFlowLogInS3ToSplunk.yml.
+4. Delete the HEC token that was deployed to Splunk to ingest the `aws:cloudwatchlogs:vpcflow` data.
+5. Remove any firewall exceptions that were created for Kinesis Data Firehose to send to Splunk over HEC.
+
 
 ## FAQ
 - How can I capture events from multiple VPCs, or multiple AWS accounts?
