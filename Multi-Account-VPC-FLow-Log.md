@@ -1,0 +1,3 @@
+# Multi-Account VPC Flow Log
+
+[AWS VPC Flow Logs](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) are a logging source, designed to capture network traffic metadata from AWS VPCs, subnets, and/or ENIs.  VPC Flow Logs can be thought of as a combination of netflow and basic firewall logs, in the cloud.  It can be helpful from a security perspective to help monitor for unwanted or unauthorized [network](https://en.wikipedia.org/wiki/NetFlow) access, a compliance perspective to record network traffic, and an operational perspective to troubleshoot networking issues.
