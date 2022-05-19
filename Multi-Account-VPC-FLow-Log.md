@@ -72,6 +72,24 @@ graph TB;
 		- vpcFlowLogResourceType: The type of resource for which to create the flow log. Select NetworkInterface if you specified an ENI for vpcFlowLogResourceId, "Subnet" if you specified a subnet ID for vpcFlowLogResourceId, or "VPC" if you specified a VPC ID for vpcFlowLogResourceId" 
 6. Verify the data is being ingested.  The easiest way to do this is to wait a few minutes, then run a search like `index={{destinationIndex}} sourcetype=aws:cloudwatchlogs:vpcflow | head 100`, where `{{destinationIndex}}` is the destination index selected in step 3.
 
+
+## Example Deployment Code via AWS CLI
+- Deploy vpcFlowLogInS3ToSplunk.yml: 
+```bash
+aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflowlog-ingest --capabilities CAPABILITY_NAMED_IAM --template-body file://vpcFlowLogInS3ToSplunk.yml --parameters ParameterKey=stage,ParameterValue=prod ParameterKey=contact,ParameterValue=jsmith ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-firehose-contoso.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=01234567-89ab-cdef-0123-456789abcdef ParameterKey=cloudWatchAlertEmail,ParameterValue=jsmith@contoso.com
+````
+- Deploy vpcFlowLogToS3.yml: 
+```bash
+aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflow --template-body file://vpcFlowLogToS3.yml --parameters ParameterKey=stage,ParameterValue=prod ParameterKey=contact,ParameterValue=jsmith ParameterKey=vpcFlowLogResourceId,ParameterValue=vpc-0123456789abcdef0 ParameterKey=vpcFlowLogS3BucketName,ParameterValue=012345678901-vpcflowlog-bucket
+````
+
+## Example Deployment Code via AWS CLI
+- Deploy vpcFlowLogInS3ToSplunk.yml: 
+
+
+- Deploy vpcFlowLogToS3.yml: 
+
+
 ## FAQ
 - How can I capture events from multiple VPCs, or multiple AWS accounts?
 - Where can flow logs be created?
