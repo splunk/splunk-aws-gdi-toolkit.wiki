@@ -40,6 +40,42 @@ graph TB;
     kdf-->|On failure sending to Splunk|s3Backsplash
 ```
 
+## Deployment Instructions
+1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).
+	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
+	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s).
+2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
+	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
+	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
+3. Create a HEC token with [Indexer acknowledgment](https://docs.splunk.com/Documentation/SplunkCloud/8.2.2202/Data/AboutHECIDXAck) turned on, in Splunk to ingest the VPC Flow Log events.
+	- Make sure to enable indexer acknowledgment.
+	- Set the sourcetype to `aws:cloudwatchlogs:vpcflow`
+	- Select an index you want to send data to.
+	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
+	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
+4. Deploy the [vpcFlowLogInS3ToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/Multi-Account%20VPC%20Flow/vpcFlowLogInS3ToSplunk.yml) CloudFormation Template.
+	- This will create the necessary resources to pick up the VPC Flow Log events in an S3 bucket and send them to Splunk.
+	- There are several parameters that need to get populated, that may need further explanation:
+		- contact: Username or email address for AWS resource tagging purposes.
+		- splunkHECEndpoint: Event endpoint of the receiving Splunk server.  This needs to be the URL and the port formatted in this particular way: `https://{{url}}:{{port}}`
+			- For Splunk Cloud, this will be `https://http-inputs-firehose-{{stackName}}.splunkcloud.com:443`, where `{{stackName}}` is the name of your Splunk Cloud stack.
+			- For non-Splunk Cloud deployments, consult with your Splunk Architect or Splunk Admin.
+		- splunkHECToken: The value of the HEC token from step 3.
+5. Deploy the [vpcFlowLogToS3.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/Multi-Account%20VPC%20Flow/vpcFlowLogToS3.yml) CloudFormation Template, for each flow log you'd like to create.  This means you may need to deploy this template in multiple accounts, and/or multiple times per-account.  See the FAQ for information on where flog logs can be created.
+	- This will create a flow log and send the events to the S3 bucket created with the deployment of the CloudFormation stack in step 4.
+	- There are several parameters that need to get populated, that may need further explanation:
+		- contact: Username or email address for AWS resource tagging purposes.
+		- vpcFlowLogS3BucketName: `{{accountId}}-vpcflowlog-bucket`, where `{{accountId}}` is the AWS Account ID where the previous template was deployed to.  This S3 bucket was created in step 4.
+		- vpcFlowLogResourceId: The ID of the subnet, network interface, or VPC for which you want to create a flow log. Taken straight from the parameter named `resourceId` in the [AWS documetnation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-flowlog.html).
+		- vpcFlowLogResourceType: The type of resource for which to create the flow log. Select NetworkInterface if you specified an ENI for vpcFlowLogResourceId, "Subnet" if you specified a subnet ID for vpcFlowLogResourceId, or "VPC" if you specified a VPC ID for vpcFlowLogResourceId" 
+6. Verify the data is being ingested.  The easiest way to do this is to wait a few minutes, then run a search like `index={{destinationIndex}} sourcetype=aws:cloudwatchlogs:vpcflow | head 100`, where `{{destinationIndex}}` is the destination index selected in step 3.
+
 ## FAQ
 - How can I capture events from multiple VPCs, or multiple AWS accounts?
+- Where can flow logs be created?
+- I want to capture all of the traffic inside of a VPC.  Where should I create the flow log?
+- I want to capture all of the traffic inside of a subnet.  Where should I create the flow log?
+- I want to capture all of the traffic for a specific host.  Where should I create the flow log?
 - What sources can flow logs originate from?
