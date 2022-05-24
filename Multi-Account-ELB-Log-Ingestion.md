@@ -39,3 +39,44 @@ graph TB;
 	kdf-->|HEC|splunk
     kdf-->|On failure sending to Splunk|s3Backsplash
 ```
+
+
+# Deployment Instructions
+1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).
+	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
+	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s).
+2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
+	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
+	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
+3. Create a HEC token with [Indexer acknowledgment](https://docs.splunk.com/Documentation/SplunkCloud/8.2.2202/Data/AboutHECIDXAck) turned on, in Splunk to ingest the ELB logs.
+	- Make sure to enable indexer acknowledgment.
+	- Set the sourcetype to `aws:elb:accesslogs`
+	- Select an index you want to send data to.
+	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
+	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
+4. Deploy the [elbInS3ToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/Multi-Account%20ELB/elbInS3ToSplunk.yml) CloudFormation Template, once per-region (but not per-account per-region) you want to ingest logs from.  
+	- Since [ELB logs need to be sent to an S3 bucket in the same region the ELB exists in](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html#access-logging-bucket-permissions), it may be necessary to deploy this CloduFormation template multiplet iles.
+	- This will create the necessary resources to pick up the ELB log files in an S3 bucket and send them to Splunk.
+	- There are several parameters that need to get populated, that may need further explanation:
+		- contact: Username or email address for AWS resource tagging purposes.
+		- splunkHECEndpoint: Event endpoint of the receiving Splunk server.  This needs to be the URL and the port formatted in this particular way: `https://{{url}}:{{port}}`
+			- For Splunk Cloud, this will be `https://http-inputs-firehose-{{stackName}}.splunkcloud.com:443`, where `{{stackName}}` is the name of your Splunk Cloud stack.
+			- For non-Splunk Cloud deployments, consult with your Splunk Architect or Splunk Admin.
+		- splunkHECToken: The value of the HEC token from step 3.
+5. On each ELB (Classic, ALB, or NLB) you want to collect logs from, enable logging and configure the logs to be written to the S3 bucket created in step 4.
+	- The S3 bucket created in step 4 is named  `{{accountId}}-{{region}}-elblog-bucket`, where `{{accountId}}` is the AWS Account ID where the previous template was deployed to.  This S3 bucket was created in step 4 and `{{region}}` is the region these AWS resources are being deployed to.
+	- Instructions on how to [enable logging on a classic load balancer can be found here](https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/enable-access-logs.html), or in the sample CloudFormation template [sampleElbToS3.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/Multi-Account%20ELB/sampleElbTpS3.yml) under the `classicELB` resource (lines 46 - 49).
+	- Instructions on how to [enable logging on an application load balancer can be found here](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html), or in the sample CloudFormation template [sampleElbToS3.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/Multi-Account%20ELB/sampleElbTpS3.yml) under the `elbv2` resource (lines 86-90).
+	- Instructions on how to [enable logging on a network load balancer can be found here](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-access-logs.htmll), or in the sample CloudFormation template [sampleElbToS3.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/Multi-Account%20ELB/sampleElbTpS3.yml) under the `elbv2` resource (lines 86-90).
+6. Verify the data is being ingested.  The easiest way to do this is to wait a few minutes, then run a search like `index={{destinationIndex}} sourcetype=aws:elb:accesslogs | head 100`, where `{{destinationIndex}}` is the destination index selected in step 3.
+
+## Example Deployment Code via AWS CLI
+- Deploy elbInS3ToSplunk.yml: 
+```bash
+aws cloudformation create-stack --region us-west-2 --stack-name splunk-elblog-ingest --capabilities CAPABILITY_NAMED_IAM --template-body file://elbInS3ToSplunk.yml --parameters ParameterKey=stage,ParameterValue=prod ParameterKey=contact,ParameterValue=jsmith ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-firehose-contoso.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=01234567-89ab-cdef-0123-456789abcdef ParameterKey=cloudWatchAlertEmail,ParameterValue=jsmith@contoso.com
+````
+
+
+## Example Deployment via Console
