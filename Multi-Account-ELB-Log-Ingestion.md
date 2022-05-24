@@ -100,3 +100,18 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-elblog-in
 - If you're unable to deploy the CloudFormation templates:
 	- Verify that you're using an AWS account or role that has the proper permissions to create the resources.
 	- Verify that the correct HEC token and correct HEC endpoint were selected.
+
+
+## FAQ
+- Why does the elbInS3ToSplunk.yml CloudFormation template need to be deployed to each region separately?  This is a limitation on AWS's side: ELB's can only send logs to S3 buckets in the region they're created in.
+- Where did you get the AWS account IDs from in the elbInS3ToSplunk.yml file? https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html#access-logging-bucket-permissions
+- What are limitations around ingesting ELB logs?
+	- For classic load balancers, there is no existing sourcetpye for classic ELB logs, so some field extractions will not work.
+	- For network load balancers, log events will only be generated be generated on load balancers that have a TLS listener and when TLS requests are sent to the load balancer.  This is a [documented limitation](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-access-logs.html) on AWS's side.
+
+
+
+## Design decisions
+- Event-driven architecture to only use resources when needed.
+- Decouple as much as possible to allow for better scaling and troubleshooting.  This was done by having clear demarcation points inside of the microservices such as ELB-->S3, S3-->SQS, Lambda-->Firehose.
+- AWS Account ID was included in the bucket name because the S3 bucket name needs to be globally-unique across all AWS accounts.
