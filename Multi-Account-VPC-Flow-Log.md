@@ -9,7 +9,7 @@ Using this toolkit, a flow log is created for each source, with events being sen
 
 
 Mermaid code:
-```
+```mermaid
 graph TB;
 	subgraph AWS Account 1
 	vpcFlowLog1(VPC Flow Log from VPC, subnet, or ENI)
