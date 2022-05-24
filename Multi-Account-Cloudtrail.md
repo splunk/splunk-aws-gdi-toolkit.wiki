@@ -73,7 +73,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-cloudtrai
 aws cloudformation create-stack --region us-west-2 --stack-name splunk-cloudtrail-ingest-org --template-body file://cloudTrailToS3.yml --parameters ParameterKey=stage,ParameterValue=prod ParameterKey=contact,ParameterValue=jsmith ParameterKey=cloudTrailS3BucketName,ParameterValue=012345678901-cloudtrail-org-bucket
 ````
 
-## Example Deployment Screenshots via AWS Console
+## Example Deployment via AWS Console
 - Deploy cloudTrailInS3ToSplunk.yml: 
 <img width="1272" alt="CleanShot 2022-05-16 at 15 20 29@2x" src="https://user-images.githubusercontent.com/2223909/168692363-80f7f14a-fe8b-4af4-9b6d-908352e978d7.png">
 

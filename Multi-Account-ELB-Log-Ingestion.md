@@ -79,4 +79,4 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-elblog-in
 ````
 
 
-## Example Deployment via Console
+## Example Deployment via AWS Console

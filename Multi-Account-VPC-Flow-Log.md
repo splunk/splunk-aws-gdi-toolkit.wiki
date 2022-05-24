@@ -83,7 +83,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflowlo
 aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflow --template-body file://vpcFlowLogToS3.yml --parameters ParameterKey=stage,ParameterValue=prod ParameterKey=contact,ParameterValue=jsmith ParameterKey=vpcFlowLogResourceId,ParameterValue=vpc-0123456789abcdef0 ParameterKey=vpcFlowLogS3BucketName,ParameterValue=012345678901-vpcflowlog-bucket
 ````
 
-## Example Deployment Code via AWS CLI
+## Example Deployment via AWS Console
 - Deploy vpcFlowLogInS3ToSplunk.yml: 
 <img width="1273" alt="CleanShot 2022-05-19 at 10 09 05@2x" src="https://user-images.githubusercontent.com/2223909/169358345-98c976a6-9f2c-407b-af97-0d5b377ed46d.png">
 
