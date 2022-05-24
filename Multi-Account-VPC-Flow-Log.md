@@ -100,6 +100,16 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflow -
 5. Remove any firewall exceptions that were created for Kinesis Data Firehose to send to Splunk over HEC.
 
 
+## Troubleshooting Steps
+- If data is not being sent to Splunk:
+	- Verify that the CloudFormation templates deployed correctly.
+	- Verify that the correct HEC token and correct HEC endpoint were selected.
+	- Verify that the firewall or IP allowlist was opened for the correct source IP.
+- If you're unable to deploy the CloudFormation templates:
+	- Verify that you're using an AWS account or role that has the proper permissions to create the resources.
+	- Verify that the correct HEC token and correct HEC endpoint were selected.
+
+
 ## FAQ
 - How can I capture events from multiple VPCs, or multiple AWS accounts?  You'll need to deploy the vpcFlowLogToS3.yml template into each VPC you want to capture flow logs from.  It's not possible to (easily) create flow logs for every VPC in an account or Organization.
 - Where can flow logs be created?  VPC Flow Logs can be created at either the VPC level (to capture all network traffic inside of a VPC including inside of subnets and to/from each ENI in that VPC), subnet level (to capture all network traffic inside of a subnet and to/from each ENI in that subnet), or ENI level (to capture all network traffic to/from that particular ENI).

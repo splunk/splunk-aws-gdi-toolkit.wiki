@@ -89,3 +89,14 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-elblog-in
 3. Delete the CloudFormation stack that deployed the resources in elbInS3ToSplunk.yml.
 4. Delete the HEC token that was deployed to Splunk to ingest the `aws:elb:accesslogs` data.
 5. Remove any firewall exceptions that were created for Kinesis Data Firehose to send to Splunk over HEC.
+
+
+## Troubleshooting Steps
+- If data is not being sent to Splunk:
+	- Verify that the CloudFormation templates deployed correctly.
+	- Verify that the load balancers are configured to log to the correct bucket.
+	- Verify that the correct HEC token and correct HEC endpoint were selected.
+	- Verify that the firewall or IP allowlist was opened for the correct source IP.
+- If you're unable to deploy the CloudFormation templates:
+	- Verify that you're using an AWS account or role that has the proper permissions to create the resources.
+	- Verify that the correct HEC token and correct HEC endpoint were selected.

@@ -89,7 +89,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-cloudtrai
 5. Remove any firewall exceptions that were created for Kinesis Data Firehose to send to Splunk over HEC.
 
 ## Troubleshooting Steps
-- If data is being sent to Splunk:
+- If data is not being sent to Splunk:
 	- Verify that the CloudFormation templates deployed correctly.
 	- Verify that the correct HEC token and correct HEC endpoint were selected.
 	- Verify that the firewall or IP allowlist was opened for the correct source IP.
