@@ -82,3 +82,10 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-elblog-in
 ## Example Deployment via AWS Console
 <img width="1272" alt="CleanShot 2022-05-24 at 12 30 59@2x" src="https://user-images.githubusercontent.com/2223909/170117524-2d5407a1-7c34-44f6-a621-03ba4d961031.png">
 
+
+## Uninstallation Instructions
+1. On each ELB that is configured to log to the `{{accountId}}-{{region}}-elblog-bucket` bucket, reconfigure them so they are not logging.
+2. Empty the bucket named `{{accountId}}-{{region}}-elblog-bucket` of all files.
+3. Delete the CloudFormation stack that deployed the resources in elbInS3ToSplunk.yml.
+4. Delete the HEC token that was deployed to Splunk to ingest the `aws:elb:accesslogs` data.
+5. Remove any firewall exceptions that were created for Kinesis Data Firehose to send to Splunk over HEC.
