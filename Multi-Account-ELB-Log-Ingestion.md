@@ -80,3 +80,5 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-elblog-in
 
 
 ## Example Deployment via AWS Console
+<img width="1272" alt="CleanShot 2022-05-24 at 12 30 59@2x" src="https://user-images.githubusercontent.com/2223909/170117524-2d5407a1-7c34-44f6-a621-03ba4d961031.png">
+
