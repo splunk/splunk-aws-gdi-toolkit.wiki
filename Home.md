@@ -1,6 +1,6 @@
 # Splunk AWS GDI Toolkit
 
-The Splunk AWS GDI Toolkit is a set of resources designed to organizations easily ingest data from AWS into Splunk to improve visibility, observability, and monitoring from AWS accounts.  The toolkit consists of a series of CloudFormationt templates to enable service and get the data from those services into Splunk.  These templates can also serve as a reference or starting point for organizations looking for use-cases that aren't exactly met by the Splunk AWS GDI Toolkit.
+The Splunk AWS GDI Toolkit is a set of resources designed to organizations easily ingest data of AWS into Splunk to improve visibility, observability, and monitoring from AWS accounts.  The toolkit consists of a series of CloudFormationt templates to enable service and get the data from those services into Splunk.  These templates can also serve as a reference or starting point for organizations looking to implement use-cases that the Splunk AWS GDI Toolkit doesn't exactly meet.
 
 The goals of this toolkit are to:
 - Augment the [Splunk Cloud Data Manager](https://docs.splunk.com/Documentation/DM/latest/User/About) with CloudFormation templates to enable [pre-requisites for getting data in from single AWS accounts](https://docs.splunk.com/Documentation/DM/latest/User/AWSPrerequisites).
@@ -10,9 +10,14 @@ The goals of this toolkit are to:
 PRs are open, and feel free to reach out to me over the [Splunk Usergroups Slack](https://docs.splunk.com/Documentation/Community/current/community/Chat) if you have questions, comments, or concerns!
 
 
-## Wiki index
-- [Single AWS Account Ingestion](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Single-AWS-Account-Ingestion)
-- [Multi-Account - CloudTrail](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Multi-Account-CloudTrail)
+## Use Case Library
+- Send [CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html), [ELB Access](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html), and/or [VPC Flow](ttps://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) logs to Splunk - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/S3-SQS-Lambda-Firehose-Method
+- Send events from a custom sourcetype from S3 buckets to Splunk - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/S3-SQS-Lambda-Firehose-Method
+- Implement SCDM pre-requistes using CloudFormation - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Single-AWS-Account-Ingestion-with-SCDM
+
+## Wiki Index
+- [Single AWS Account Ingestion with SCDM](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Single-AWS-Account-Ingestion-with-SCDM)
+- [S3-SQS-Lambda-Firehose Method](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/S3-SQS-Lambda-Firehose-Method)
 - [Splunk Cloud Data Manager](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Splunk-Cloud-Data-Manager)
 
 ## When to use Splunk Data Manager or Splunk AWS GDI Toolkit
