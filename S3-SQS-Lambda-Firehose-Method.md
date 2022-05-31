@@ -178,7 +178,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflow-t
 	- splunkIndex: the `index` VPC Flow Log events will be sent to
 	- splunkSource: the `source` field setting on VPC Flow Log events
 	- splunkSourcetype: `aws:elb:accesslogs`
-	- splunkTimeDeliniatedField: `34`
+	- splunkTimeDeliniatedField: `1`
 	- splunkTimeFormat: `deliniated-ISO8601`
 	- stage: If this is going into production, set this to something like `prod`
 5. On each ELB (ALB or NLB) you want to collect logs from, enable logging and configure the logs to be written to the S3 bucket created in step 4 or that's already in use for these logs.
@@ -191,7 +191,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflow-t
 
 - Deploy eventsInS3ToSplunk.yml: 
 ```bash
-aws cloudformation create-stack --region us-west-2 --stack-name splunk-elblog-to-splunk --capabilities CAPABILITY_NAMED_IAM --template-body file://eventsInS3ToSplunk.yml --parameters ParameterKey=logType,ParameterValue=elblog ParameterKey=splunkEventDelimiter,ParameterValue=space ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-firehose-contoso.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=01234567-89ab-cdef-0123-456789abcdef  ParameterKey=splunkHost,ParameterValue=aws ParameterKey=splunkIndex,ParameterValue=main ParameterKey=splunkSource,ParameterValue=aws ParameterKey=splunkSourcetype,ParameterValue=aws:elb:accesslogs ParameterKey=splunkTimeDeliniatedField,ParameterValue=34 ParameterKey=splunkTimeFormat,ParameterValue=deliniated-ISO8601 ParameterKey=stage,ParameterValue=prod ParameterKey=cloudWatchAlertEmail,ParameterValue=jsmith@contoso.com
+aws cloudformation create-stack --region us-west-2 --stack-name splunk-elblog-to-splunk --capabilities CAPABILITY_NAMED_IAM --template-body file://eventsInS3ToSplunk.yml --parameters ParameterKey=logType,ParameterValue=elblog ParameterKey=splunkEventDelimiter,ParameterValue=space ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-firehose-contoso.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=01234567-89ab-cdef-0123-456789abcdef  ParameterKey=splunkHost,ParameterValue=aws ParameterKey=splunkIndex,ParameterValue=main ParameterKey=splunkSource,ParameterValue=aws ParameterKey=splunkSourcetype,ParameterValue=aws:elb:accesslogs ParameterKey=splunkTimeDeliniatedField,ParameterValue=1 ParameterKey=splunkTimeFormat,ParameterValue=deliniated-ISO8601 ParameterKey=stage,ParameterValue=prod ParameterKey=cloudWatchAlertEmail,ParameterValue=jsmith@contoso.com
 ````
 
 
