@@ -132,7 +132,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-cloudtrai
 	- splunkTimeDeliniatedField: `10`
 	- splunkTimeFormat: `deliniated-epoch`
 	- stage: If this is going into production, set this to something like `prod`
-5. If you are not already sending VPC Flow Log events to an S3 bucket, deploy the [S3-SQS-Lambda-Firehos-Resources/vpcFlowLogToS3.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/vpcFlowLogToS3.yml) CloudFormation Template for each flow log you'd like to create.  This means you may need to deploy this template in multiple accounts, and/or multiple times per-account.  See the FAQ for information on where flog logs can be created. The following parameter needs to be changed from their default values:
+5. If you are not already sending VPC Flow Logs files to an S3 bucket, deploy the [S3-SQS-Lambda-Firehos-Resources/vpcFlowLogToS3.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/vpcFlowLogToS3.yml) CloudFormation Template for each flow log you'd like to create.  This means you may need to deploy this template in multiple accounts, and/or multiple times per-account.  See the FAQ for information on where flog logs can be created. The following parameter needs to be changed from their default values:
 	- vpcFlowLogResourceId: The ID of the subnet, network interface, or VPC for which you want to create a flow log. Taken straight from the parameter named `resourceId` in the [AWS documetnation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-flowlog.html).
 	- vpcFlowLogResourceType: The type of resource for which to create the flow log. Select NetworkInterface if you specified an ENI for vpcFlowLogResourceId, "Subnet" if you specified a subnet ID for vpcFlowLogResourceId, or "VPC" if you specified a VPC ID for vpcFlowLogResourceId" 
 	- vpcFlowLogS3BucketName: `{{accountId}}-{{region}}-vpcflowlog`, where `{{accountId}}` is the AWS Account ID where the previous template was deployed to, and where `{{region}}` is the AWS region that the previous template was deployed to.
@@ -150,6 +150,50 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflowlo
 ```bash
 aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflow-to-s3 --template-body file://vpcFlowLogToS3.yml --parameters  ParameterKey=vpcFlowLogResourceId,ParameterValue=vpc-0123456789abcdef0 ParameterKey=vpcFlowLogResourceType,ParameterValue=VPC ParameterKey=contact,ParameterValue=jsmith ParameterKey=vpcFlowLogS3BucketName,ParameterValue=012345678901-vpcflowlog-bucket ParameterKey=stage,ParameterValue=prod 
 ````
+
+
+### ELB Access Log Deployment Instructions
+1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).
+	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
+	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s).
+2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
+	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
+	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
+3. Create a HEC token with [Indexer acknowledgment](https://docs.splunk.com/Documentation/SplunkCloud/Latest/Data/AboutHECIDXAck) turned on, in Splunk to ingest the events, with these specific instructions:
+	- Make sure to enable indexer acknowledgment.
+	- Leave the sourcetype to `Automatic`
+	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
+	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
+4. Deploy the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) CloudFormation Template, once per-region (but not per-account per-region) you want to ingest logs from.  This will create the necessary resources to pick up the ELB Access Logs in an S3 bucket and send them to Splunk.  Specifically for ELB Access Logs to be sent to Splunk, these parameters need to be changed from the default values:
+	- existingS3BucketName: If you have VPC Flow Logs already being sent to an existng S3 bucket, set this parameter to the name of that bucket.
+	- logType: `elblog`
+	splunkEventDelimiter: `space`
+	- splunkHECEndpoint: `https://{{url}}:{{port}}`
+		- For Splunk Cloud, this will be `https://http-inputs-firehose-{{stackName}}.splunkcloud.com:443`, where `{{stackName}}` is the name of your Splunk Cloud stack.
+		- For non-Splunk Cloud deployments, consult with your Splunk Architect or Splunk Admin.
+	- splunkHECToken: The value of the HEC token from step 3
+	- splunkHost: the `host` field setting on VPC Flow Log events
+	- splunkIndex: the `index` VPC Flow Log events will be sent to
+	- splunkSource: the `source` field setting on VPC Flow Log events
+	- splunkSourcetype: `aws:elb:accesslogs`
+	- splunkTimeDeliniatedField: `34`
+	- splunkTimeFormat: `deliniated-ISO8601`
+	- stage: If this is going into production, set this to something like `prod`
+5. On each ELB (ALB or NLB) you want to collect logs from, enable logging and configure the logs to be written to the S3 bucket created in step 4 or that's already in use for these logs.
+	- The S3 bucket created in step 4 is named  `{{accountId}}-{{region}}-elblog`, where `{{accountId}}` is the AWS Account ID where the previous template was deployed to.  This S3 bucket was created in step 4 and `{{region}}` is the region these AWS resources are being deployed to.
+	- Instructions on how to [enable logging on an application load balancer can be found here](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html), or in the sample CloudFormation template [sampleElbToS3.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/sampleElbTpS3.yml) under the `elbv2` resource (lines 43-64).
+	- Instructions on how to [enable logging on a network load balancer can be found here](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-access-logs.htmll), or in the sample CloudFormation template [sampleElbToS3.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/sampleElbTpS3.yml) under the `elbv2` resource (lines 43-64).
+6. Verify the data is being ingested.  The easiest way to do this is to wait a few minutes, then run a search like `index={{destinationIndex}} sourcetype=aws:elb:accesslogs | head 100`, where `{{destinationIndex}}` is the destination index selected in step 3.
+
+#### Example ELB Access Log Deployment via AWS CLI:
+
+- Deploy eventsInS3ToSplunk.yml: 
+```bash
+aws cloudformation create-stack --region us-west-2 --stack-name splunk-elblog-to-splunk --capabilities CAPABILITY_NAMED_IAM --template-body file://eventsInS3ToSplunk.yml --parameters ParameterKey=logType,ParameterValue=elblog ParameterKey=splunkEventDelimiter,ParameterValue=space ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-firehose-contoso.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=01234567-89ab-cdef-0123-456789abcdef  ParameterKey=splunkHost,ParameterValue=aws ParameterKey=splunkIndex,ParameterValue=main ParameterKey=splunkSource,ParameterValue=aws ParameterKey=splunkSourcetype,ParameterValue=aws:elb:accesslogs ParameterKey=splunkTimeDeliniatedField,ParameterValue=34 ParameterKey=splunkTimeFormat,ParameterValue=deliniated-ISO8601 ParameterKey=stage,ParameterValue=prod ParameterKey=cloudWatchAlertEmail,ParameterValue=jsmith@contoso.com
+````
+
 
 ## FAQ
 - When would I want to ingest CloudTrail logs through this method instead of using the SCDM? You would want the method described here to ingst AWS CloudTrail logs if any of the following are true:
