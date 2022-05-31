@@ -1,4 +1,4 @@
-# Single AWS Account Monitoring
+# Single AWS Account Monitoring with SCDM
 Single account monitoring is designed to use the [Splunk Data Manager](https://docs.splunk.com/Documentation/DM/latest/User/About) to send the data to [Splunk Cloud](https://www.splunk.com/en_us/software/splunk-cloud-platform.html).  The Splunk Data Manager will provide CloudFormation templates to configure AWS-based resources to send data to Splunk Cloud.
 
 Monitoring a single AWS account consists of two primary steps:
