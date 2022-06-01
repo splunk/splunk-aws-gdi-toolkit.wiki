@@ -3,7 +3,7 @@
 
 ## S3-SQS-Lambda-Firehose Method Overview
 
-Many services can send logs to S3 buckets, including internal AWS services such as CloudTrail.  Using this method of taking objects (files) with events from S3, sending object metadata to SQS, using a Lambda function to retrieve the object (file) in S3, sending the events to Firehose, then sending them to Splunk can be a cost-effective, scalable, serverless, event-driven way to send events to Splunk.
+Many services can send logs to S3 buckets, including internal AWS services such as [CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html).  Using this method of taking objects (files) with events from S3, sending object metadata to SQS, using a Lambda function to retrieve the object (file) in S3, sending the events to Firehose, then sending them to Splunk can be a cost-effective, scalable, serverless, event-driven way to send events to Splunk.
 
 Visual overview:
 [![](https://mermaid.ink/img/pako:eNp1Uk1PwzAM_StWTkPaTrsVicPYJiRAMMqt3SFL3Da0TUrigNC6_076Aa2QyCWR_fzei-0zE0Yii1hueVPA6_Y61Sm59caLEilZxGsYnlfHVEM4IcVF6ZqKuyJZ7JXFwjiEKTjDB6J3l8SHGA4ePfaRitcnyZOH_oK914KU0X2qlFlyrzQ65WDLKWRH9uPc02p10z6iczxHMBrM6Q0FwbOnNoiNmh1mVLBIVuEHOuh81EOhawcbk6FZhcQK6Q8ePgvU0FgjQgDlr9TM06QXXHd6mar-EQpmX1AYKzecRNGGf_dkTeV1mcT9NfTK5LHxVmBXFCbRf3KUHBvWZe52t-1QPIxoDD9pyLiqvEVwqKXSOZCBgb6dj5EtWY225kqGPTh3HCmjAmtMWRSektsyZam-BJxvJCfcSUXGsijjlcMl455M_KUFi8h6_AFtFQ87VY-oyze0h-DB)](https://mermaid.live/edit#pako:eNp1Uk1PwzAM_StWTkPaTrsVicPYJiRAMMqt3SFL3Da0TUrigNC6_076Aa2QyCWR_fzei-0zE0Yii1hueVPA6_Y61Sm59caLEilZxGsYnlfHVEM4IcVF6ZqKuyJZ7JXFwjiEKTjDB6J3l8SHGA4ePfaRitcnyZOH_oK914KU0X2qlFlyrzQ65WDLKWRH9uPc02p10z6iczxHMBrM6Q0FwbOnNoiNmh1mVLBIVuEHOuh81EOhawcbk6FZhcQK6Q8ePgvU0FgjQgDlr9TM06QXXHd6mar-EQpmX1AYKzecRNGGf_dkTeV1mcT9NfTK5LHxVmBXFCbRf3KUHBvWZe52t-1QPIxoDD9pyLiqvEVwqKXSOZCBgb6dj5EtWY225kqGPTh3HCmjAmtMWRSektsyZam-BJxvJCfcSUXGsijjlcMl455M_KUFi8h6_AFtFQ87VY-oyze0h-DB)
@@ -51,9 +51,15 @@ graph TD;
 The source code for the Lambda function can be found here: https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/lambda.py .
 
 
+## Splunk Dhasboard
+
+There is code for a Splunk Dashboard Studio dashboard located in https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/splunkDashboard.json that can be used to check the health of the different events coming in through this method.
+
+
 ## Deployment Instructions
 
 Instructions to deploy this ingestion method depend on what type of data (data sourcetype essentially) you are looking to send to Splunk.
+
 
 ### CloudTrail Deployment Instructions
 
@@ -91,6 +97,7 @@ These instructions are for configuring [AWS CloudTrail](https://docs.aws.amazon.
 	- cloudTrailS3BucketName: `{{accountId}}-{{region}}-cloudtrail`, where `{{accountId}}` is the AWS Account ID where the previous stack was deployed to, and where `{{region}}` is the AWS region that the previous stack was deployed to.
 	- stage: If this is going into production, set this to something like `prod`
 6. Verify the data is being ingested.  The easiest way to do this is to wait a few minutes, then run a search like `index={{splunkIndex}} sourcetype=aws:cloudtrail | head 100`, where `{{splunkIndex}}` is the destination index selected in step 3.
+
 
 #### Example CloudTrail Deployment via AWS CLI:
 
@@ -146,6 +153,7 @@ These instructions are for configuring [AWS VPC Flow Logs](https://docs.aws.amaz
 	- stage: If this is going into production, set this to something like `prod`
 6. Verify the data is being ingested.  The easiest way to do this is to wait a few minutes, then run a search like `index={{splunkIndex}} sourcetype=aws:cloudwatchlogs:vpcflow | head 100`, where `{{splunkIndex}}` is the destination index selected in step 3.
 
+
 #### Example VPC Flow Log Deployment via AWS CLI:
 
 - Deploy eventsInS3ToSplunk.yml: 
@@ -157,6 +165,24 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflowlo
 ```bash
 aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflow-to-s3 --template-body file://vpcFlowLogToS3.yml --parameters  ParameterKey=vpcFlowLogResourceId,ParameterValue=vpc-0123456789abcdef0 ParameterKey=vpcFlowLogResourceType,ParameterValue=VPC ParameterKey=contact,ParameterValue=jsmith ParameterKey=vpcFlowLogS3BucketName,ParameterValue=012345678901-vpcflowlog-bucket ParameterKey=stage,ParameterValue=prod 
 ````
+
+
+#### Sample VPC FLow Log Events
+
+```
+2 012345678912 eni-01239807b6ff2ff22 172.21.11.151 172.21.11.60 47221 8472 17 1 134 1653342947 1653342975 ACCEPT OK
+2 012345678912 eni-01239807b6ff2ff22 172.21.11.60 172.21.11.151 55787 8472 17 1 227 1653342947 1653342975 ACCEPT OK
+2 012345678912 eni-01239807b6ff2ff22 172.21.11.60 172.21.11.151 6443 46364 6 1 52 1653342947 1653342975 ACCEPT OK
+2 012345678912 eni-01239807b6ff2ff22 172.21.11.151 172.21.11.60 43384 8472 17 16 20339 1653342947 1653342975 ACCEPT OK
+2 012345678912 eni-01239807b6ff2ff22 172.21.11.151 172.21.11.60 46488 6443 6 4 247 1653342947 1653342975 ACCEPT OK
+2 012345678912 eni-01239807b6ff2ff22 172.21.11.151 172.21.11.60 46468 6443 6 49 7609 1653342947 1653342975 ACCEPT OK
+2 012345678912 eni-01239807b6ff2ff22 20.193.143.177 172.21.11.151 80 37662 6 7 427 1653342947 1653342975 ACCEPT OK
+2 012345678912 eni-01239807b6ff2ff22 172.21.11.60 172.21.11.151 51573 8472 17 18 3072 1653342947 1653342975 ACCEPT OK
+2 012345678912 eni-01239807b6ff2ff22 172.21.11.60 172.21.11.151 6443 46464 6 2 339 1653342947 1653342975 ACCEPT OK
+2 012345678912 eni-01239807b6ff2ff22 172.21.11.151 159.89.86.140 35052 123 17 1 76 1653342947 1653342975 ACCEPT OK
+2 012345678912 eni-01239807b6ff2ff22 172.21.11.151 172.21.11.60 10250 61847 6 20 36607 1653342947 1653342975 ACCEPT OK
+2 012345678912 eni-01239807b6ff2ff22 45.76.22.189 172.21.11.151 123 57486 17 1 76 1653342947 1653342975 ACCEPT OK
+```
 
 
 ### ELB Access Log Deployment Instructions
@@ -199,12 +225,21 @@ These instructions are for configuring [AWS ELB Access Logs](https://docs.aws.am
 	- Instructions on how to [enable logging on a network load balancer can be found here](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-access-logs.htmll), or in the sample CloudFormation template [sampleElbToS3.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/sampleElbTpS3.yml) under the `elbv2` resource (lines 43-64).
 6. Verify the data is being ingested.  The easiest way to do this is to wait a few minutes, then run a search like `index={{splunkIndex}} sourcetype=aws:elb:accesslogs | head 100`, where `{{splunkIndex}}` is the destination index selected in step 3.
 
-#### Example ELB Access Log Deployment via AWS CLI:
+
+#### Example ELB Access Log Deployment via AWS CLI
 
 - Deploy eventsInS3ToSplunk.yml: 
 ```bash
 aws cloudformation create-stack --region us-west-2 --stack-name splunk-elblog-to-splunk --capabilities CAPABILITY_NAMED_IAM --template-body file://eventsInS3ToSplunk.yml --parameters ParameterKey=logType,ParameterValue=elblog ParameterKey=splunkEventDelimiter,ParameterValue=space ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-firehose-contoso.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=01234567-89ab-cdef-0123-456789abcdef  ParameterKey=splunkHost,ParameterValue=aws ParameterKey=splunkIndex,ParameterValue=main ParameterKey=splunkSource,ParameterValue=aws ParameterKey=splunkSourcetype,ParameterValue=aws:elb:accesslogs ParameterKey=splunkTimeDelineatedField,ParameterValue=1 ParameterKey=splunkTimeFormat,ParameterValue=delineated-ISO8601 ParameterKey=stage,ParameterValue=prod ParameterKey=cloudWatchAlertEmail,ParameterValue=jsmith@contoso.com
 ````
+
+
+#### Sample ELB Access Log Events
+
+```
+http 2022-05-23T18:14:27.251617Z app/gditoolkit-elbv2-14MI7OWL3PLKA/5d0bd31f3e9aecb8 180.129.199.58:59892 172.21.11.125:80 0.001 0.001 0.000 200 200 548 3428 "GET http://gditoolkit-elbv2-14mi7owl3plka-1413486595.us-west-2.elb.amazonaws.com:80/ HTTP/1.1" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/101.0.4951.64 Safari/537.36" - - arn:aws:elasticloadbalancing:us-west-2:012345678901:targetgroup/gdiDemo/6206628e2424a61e "Root=1-628bcf03-5c8fb6455464990b1c7ae840" "-" "-" 0 2022-05-23T18:14:27.248000Z "forward" "-" "-" "172.21.11.125:80" "200" "-" "-"
+http 2022-05-23T18:14:27.425920Z app/gditoolkit-elbv2-14MI7OWL3PLKA/5d0bd31f3e9aecb8 180.129.199.58:59892 172.21.11.125:80 0.000 0.001 0.000 200 200 525 3576 "GET http://gditoolkit-elbv2-14mi7owl3plka-1413486595.us-west-2.elb.amazonaws.com:80/icons/ubuntu-logo.png HTTP/1.1" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/101.0.4951.64 Safari/537.36" - - arn:aws:elasticloadbalancing:us-west-2:012345678901:targetgroup/gdiDemo/6206628e2424a61e "Root=1-628bcf03-329f756e3e2f6eb75a563aa4" "-" "-" 0 2022-05-23T18:14:27.424000Z "forward" "-" "-" "172.21.11.125:80" "200" "-" "-"
+```
 
 
 ### Custom Log Deployment Instructions
@@ -250,14 +285,16 @@ These instructions are for configuring events from a log type to be sent to Splu
 5. If the events are not already going to an S3 bucket, configure the events to go to the S3 bucket created in step 4.  This bucket will be named `{{accountId}}-{{region}}-{{logType}}`, where `{{accountId}}` is the AWS Account ID where the previous stack was deployed to, where `{{region}}` is the region the previous stack was deployed to, and `{{logType}}` is the logType parameter set in the previous stack.
 6. Verify the data is being ingested.  The easiest way to do this is to wait a few minutes, then run a search like `index={{splunkIndex}} sourcetype={{splunkSourcetype}} | head 100`, where `{{splunkIndex}}` is the destination index selected in step 3, and `{{splunkSourcetype}}` is the splunkSourcetype set in step 3.
 
-#### Example Custom Log Deployment via AWS CLI:
+
+#### Example Custom Log Deployment via AWS CLI
 
 - Deploy eventsInS3ToSplunk.yml for NDJSON Formatted Event: 
 ```bash
 aws cloudformation create-stack --region us-west-2 --stack-name splunk-ndjson-to-splunk --capabilities CAPABILITY_NAMED_IAM --template-body file://eventsInS3ToSplunk.yml --parameters ParameterKey=logType,ParameterValue=app1 ParameterKey=roleAccessToS3BucketPut,ParameterValue=arn:aws:iam::012345678901:role/app1Servers  ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-firehose-contoso.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=01234567-89ab-cdef-0123-456789abcdef  ParameterKey=splunkHost,ParameterValue=app1 ParameterKey=splunkJSONFormat,ParameterValue=NDJSON  ParameterKey=splunkIndex,ParameterValue=app1Logs ParameterKey=splunkSource,ParameterValue=app1 ParameterKey=splunkSourcetype,ParameterValue=app1:logs ParameterKey=splunkTimeFormat,ParameterValue=prefix-ISO8601 ParameterKey=splunkTimePrefix,ParameterValue=eventTime  ParameterKey=stage,ParameterValue=prod ParameterKey=cloudWatchAlertEmail,ParameterValue=jsmith@contoso.com
 ````
 
-Sample NDJSON events:
+#### Sample NDJSON Events
+
 ```
 {"eventTime":"2022-05-26T13:50:08.790Z","cid":"api","channel":"output:DistWorker","level":"info","message":"attempting to connect","host":"appserver1.contoso.com,"port":9103,"tls":true,"rejectUnauthorized":false}
 {"eventTime":"2022-05-26T13:50:08.792Z","cid":"api","channel":"output:DistWorker","level":"debug","message":"will retry to connect","nextConnectTime":1653573068792}
@@ -265,12 +302,15 @@ Sample NDJSON events:
 ```
 
 
-- Deploy eventsInS3ToSplunk.yml for CSV Formatted Event: 
+#### Deploy eventsInS3ToSplunk.yml for CSV Formatted Events
+
 ```bash
 aws cloudformation create-stack --region us-west-2 --stack-name splunk-ndjson-to-splunk --capabilities CAPABILITY_NAMED_IAM --template-body file://eventsInS3ToSplunk.yml --parameters ParameterKey=logType,ParameterValue=app2 ParameterKey=roleAccessToS3BucketPut,ParameterValue=arn:aws:iam::012345678901:role/app2Servers ParameterKey=splunkEventDelimiter,ParameterValue=comma ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-firehose-contoso.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=01234567-89ab-cdef-0123-456789abcdef  ParameterKey=splunkHost,ParameterValue=app2 ParameterKey=splunkIgnoreFirstLine,ParameterValue=true  ParameterKey=splunkIndex,ParameterValue=app2Logs ParameterKey=splunkSource,ParameterValue=app2 ParameterKey=splunkSourcetype,ParameterValue=app2:logs ParameterKey=splunkTimeFormat,ParameterValue=delinitated-epoch ParameterKey=stage,ParameterValue=prod ParameterKey=cloudWatchAlertEmail,ParameterValue=jsmith@contoso.com
 ````
 
-Sample CSV events:
+
+##### Sample CSV Events
+
 ```
 1653573068792,api,output:DistWorker,info,attempting to connect,appserver1.contoso.com,9103,true,false
 1653573068793,api,output:DistWorker,debug,will retry to connect
@@ -278,6 +318,7 @@ Sample CSV events:
 ```
 
 ## Uninstallation Instructions
+
 1. On each log source (CloudTraill Trail, ELB, VPC, or custom log source), unconfigure the logging.
 	- If you deployed the cloudTrailToS3.yml CloudFormation template, delete the stack that was deployed.
 	- If you deployed the vpcFlowLogToS3.yml CloudFormation template, delete the stack that was deployed.
@@ -289,14 +330,95 @@ Sample CSV events:
 4. Delete the HEC token that was deployed to Splunk to ingest the data.
 5. Remove any firewall exceptions that were created for Kinesis Data Firehose to send to Splunk over HEC.
 
+
 ## FAQ
+
 - When would I want to ingest CloudTrail logs through this method instead of using the SCDM? You would want the method described here to ingst AWS CloudTrail logs if any of the following are true:
 	- You are currently using AWS Landing Zones
 	- You are currently using AWS Organizations
 	- You want to ingest CloudTrail events from multiple AWS accounts
 	- You want to minimze costs
+- **How big can the files in S3 be?** By default, uncompressed, each file can be 400MB.  This can be tuned (see next question).
+- **How can I tune the Lambda function?** There are a few different parameters on the CloudFormation template:
+	- lambdaProcessorBatchSize: How many objects (files) from S3 for Lambda to process at the same time.  Set this to a lower value if the function is timing out.  Set this to a higher value to reduce costs.
+	- lambdaProcessorBatchingWindowInSeconds: Essentially how long for the Lambda function to gather objects (files) before processing them.  Set this to a higher value to reduce costs, and set this to something lower to reduce event latency.
+	- lambdaProcessorMemorySize: How much memory to allocate to the Lambda function.  The amount of allocated memory is directly related to how much processing power is allocated to the Lambda function.  This means that the more memory that is allocated (usually) the faster the Lambda function runs.  Raise this value to lower event latency, and/or if the function is timing out.
+	- lambdaProcessorTimeout: How long to let the Lambda function run before terminating it.  Raise this if the Lambda function is timing out.
+	- sqsQueueVisibilityTimeoutInSecond: How long to let SQS messages be taken by the Lambda function before they become avaliable to be processed again.  Must be more than lambdaProcessorTimeout.  Changing this setting has no relationship to improving costs, event latency, or performance.
+- **The Lambda function is executing too often, or my exepsnes are too high.  What can I do?**  See the "How can I tune the Lambda function?" question in the FAQ.
+- **It's taking too long for events to get to Splunk once they're placed in S3.  What can I do?**. See the "How can I tune the Lambda function?" question in the FAQ.
+- **I have an existing S3 bucket I want to pull data in from.  Will the eventsInS3ToSplunk.yml CloudFormation stack change any settings on the existing bucket?**  No.  If you have an existing bucket no change is made to that existing bucket.
+- **I'm using an existing S3 bucket.  Are there any additional settings I need to set?**  Yes, you'll need to create the [S3 event notification](https://docs.aws.amazon.com/AmazonS3/latest/userguide/NotificationHowTo.html) so that when a new object (file) is put (sent) to the S3 bucket, an SQS message is generatd and sent to the queue.  An example of this in CloudFormation is in the "NotificationConfiguration" properties of the s3Bucket resource in the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) file.
+- **Why is the Lambda function pulled from an S3 bucket?**  With CloudFormation, you can only specify a Lambda function up to 4096 characters in length.  Otherwise you need to pull the data from an S3 bucket.
+- **How can I see what resources are being deployed?**  You can see the resources that are going to be deployed in the [CloudFormation template](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml)).
+- **I need to look or review at the code that the Lambda function is running.  How can I do that?**  That code can be pulled from the [GitHub repo](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/lambda.py) or [pulled directly from the S3 bucket (like in CloudFormation)](https://splunk-aws-gdi-tooklit-us-west-2-public-bucket.s3.us-west-2.amazonaws.com/s3-sqs-lambda-firehose-resources-lambda.zip).
+- **I have a timestamp in a different format than what is currently supported.  What should I do?**   Message me on the community Slack so we can look at gettign it implemented.
+- **I have an event format in a different format than what is currently supported.  What should I do?** 
+ Message me on the community Slack so we can look at gettign it implemented.
+ - **I have a custom VPC Flow Log format.  What changes should I make when following the instructions to get VPC Flow Logs sent to Splunk?**  The only change you should need to make is possibly adjusting the splunkTimeDelineatedField parameter in the CloudFormation stack to point to the correctly-dileneated time field.
+ - **Why is there no support for ELB Classic Access Logs?**  There is currently no supported Splunk sourcetype for these logs in the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).  It is possible to get these events into Splunk, however field extraction won't be correct.  You could create your own custom sourcetype for these though.
+ - **Do I have to create 1 HEC token per sourcetype + index combination, or can I use the same HEC token for multiple sourcetype + index combinations?**  You can re-use an existing HEC token as long as the HEC token is configured to send to all of the indexes you want to send data to using that HEC token.
+ - **How long should it take the eventsInS3ToSplunk.yml stack to deploy?**  It may take up to 10 minutes to deploy.  Unless it errors out everything is ok!
+ - **Will this work across multiple AWS accounts?**  Yes!  By design, the CloudTrail, VPC Flow Log, and ELB instructions will work across multiple accounts.  For a custom format, you'll need to make sure that the bucket permissions are set up to accept events from multiple accounts.
+ - **Why is the CAPABILITY_NAMED_IAM capability required to deploy eventsInS3ToSplunk.yml?**  There are IAM roles and permissions with custom names defined.  The IAM roles/permissions are required to grant resources access to other resources (eg Lambda to be able to pull the log files from the S3 bucket), and custom names were set for uniform naming across all the resources deployed in the stack.
+- **I found a typo.  What should I do?**  Feel free to message me on the community Slack or submit a PR.  I'm really bad at typos.  Thank you!
+- **I want to set a custom time objects (files) are kept in the S3 bucket.  How can I do that?**  Modify the s3ObjectExpirationInDays setting.
+- **Why would I ever set splunkIgnoreFirstLine to true?**  In some files, like CSV, this first line can provide reference to the field names and doesn't actually contain any event data (like with VPC Flow Logs), so you want to exclude this line from being ingested into Splunk.
+- **Why is there no encryption for the SQS queue?**   Because [Cloudformation doesn't support SQS-SSE yet](https://github.com/aws-cloudformation/cloudformation-coverage-roadmap/issues/989), and KMS encryption hasn't been build-out in the CloudFormation templates yet.
+- **Why SQS then Lambda instead of just S3-->Lambda?**  For the batching features that the SQS-Lambda integration provides, to reduce Lambda invocations and therefore reduce costs.
+- **Why not use CloudWatch Logs, then send to Firehose from CloudWatch Logs?**  CloudWatch Logs can get expensive and I wanted to keep costs for this solution down.
+- **How can I see statistics (event latency, license usage, event count, etc) about data coming in through this method of sending data to Splunk?**  There's [code for a dashboard located that you can use](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/splunkDashboard.jsonn) that reports on this type of information.
+- **Where did you get the AWS account IDs from in the eventsInS3ToSplunk.yml CloudFormation template?** https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html#access-logging-bucket-permissions
+- **What are limitations around ingesting ELB logs?**
+	- For classic load balancers, there is no existing sourcetpye for classic ELB logs, so some field extractions will not work.
+	- For network load balancers, log events will only be generated be generated on load balancers that have a TLS listener and when TLS requests are sent to the load balancer.  This is a [documented limitation](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-access-logs.html) on AWS's side.
+- **I have another question.  What should I do?**   Feel free to message me on the community Slack!  I'd love to help.
 
 
+## Design Decisions
 
-## Additional Resources
-- 
+- Log files need to be compressed in gzip format or uncompressed.
+- Log files need to end in:
+	- `.gz`
+	- `.gzip`
+	- `.json`
+	- `.csv`
+	- `.log`
+- The only currently-supported log formats are:
+	- New line, space, tab, comma, and semi-colon deliniated
+	- New-line delineated JSON (NDJSON)
+	- JSON where events are in a JSON list named `Records`
+- The only currently-supported timestamp formats are:
+	- prefix-ISO8601: Where a prefix  preceeds a timestamp in [ISO8601 format](https://en.wikipedia.org/wiki/ISO_8601)  (eg `eventTime: 2022-03-01T23:01:01.0Z`, for March 1st, 2022 at 11:01:01pm UTC, and `eventTime` is the prefix).
+	- dileneated-ISO8601: Where a dileneated file (eg comma-dilineated file) has a timestamp in [ISO8601 format](https://en.wikipedia.org/wiki/ISO_8601) in a specific field.
+	- dileneated-epoch: Where a dileneated file (eg comma-dilineated file) has a timestamp in [Unix epoch](https://en.wikipedia.org/wiki/Unix_time) format.
+- UTC is the only supported time zone as it is the one true timezone for machines.
+- CloudTrail-Digest files are explicitly blocked from being ingested.
+- [Amazon Kinesis Data Firehose](https://aws.amazon.com/kinesis/data-firehose/) was used to take advantage of the automatic retries when sending to Splunk, send failed events to an S3 bucket so they aren't lost, and indexer acknowledgement to make sure the event is successfully sent to Splunk.
+- Each event must be smaller than 1000KiB.  This is a limit in Kinesis Data Firehose.
+- Firehose is sending to the Splunk event endpoint so that the indexers do less work parsing the data, and the same HEC token can be re-used for multiple sourcetype + index combinations.
+- The AWS Account ID and region are specified everywhere to have a uniform naming structure for all of the resources created via CloudFormation, and because S3 buckets need to be globally (across every single AWS account) unique.  Using the AWS account ID was an easy way to gaurantee unique bucket names.
+- Event-driven architecture to only use resources when needed.
+- Decouple as much as possible to allow for better scaling and troubleshooting.  This was done by having clear demarcation points inside of the microservices such as CloudTrail-->S3, S3-->SQS, Lambda-->Firehose.
+
+
+## Troubleshooting
+
+- **The Lambda function is timing out.**  See the "How can I tune the lambda function?" question in the FAQ.
+- **The CloudFormation template fails to deploy when I try to deploy it.**. 
+	- Verify that the role you are using to deploy the CloudFormation template has the appropriate permissions to deploy the resources youre trying to deploy.
+	- Verify that the parameters are set correctly on the stack.
+	- Also, in the CloudFormation console, check the events on the failed stack for hints to where it failed.
+	- Also see the official [Troubleshooting CloudFormation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/troubleshooting.html) documentation.
+- **Events aren't geting to Splunk.  What should I check?**  In this order, check the following:
+	1. That the CloudFormation template deployed without error.
+	2. That the parameters (especially splunkHECEndpoint and splunkHECToken) are correct.
+	3. That the log files are being put into the S3 bucket.  The easiest way to do this is just to check the bucket through the AWS Console to see if objects (files) are being put (copied) to it.
+	4. That SQS messages are being delivered from the S3 bucket to the SQS queue by going to the SQS queue in the AWS Console, clicking the "Monitoring" tab, then looking at the "Number of Mesasges Received" pane.
+	5. That the Lambda function is executing by going to the Lambda function in the AWS Console, clicking the "Monitor" tab, then the "Metrics" sub-tab and looking at the "Invocations" pane.
+	6. That the Lambda function is executing successfully by going to the Lambda function in the AWS Console, clicking the "Monitor" tab, then the "Metrics" sub-tab and looking at the "Error count and success rate (%)" pane.
+	7. That the Lambda function isn't producing errors by going to the Lambda function in the AWS Console, clicking the "Monitor" tab,  clicking "View logs in CloudWatch", then checking the events in the Log streams.
+	8. That the Kinesis Data Firehose is receiving records by going to the Amazon Kinesis delivery stream in the AWS Console, clicking the "Monitoring" tab if it's not selected, and viewing the "Incoming records" pane.
+	9. That the Kinesis Data Firehose is sending records to Splunk by going to the Amazon Kinesis delivery stream in the AWS Console, clicking the "Monitoring" tab if it's not selected, and viewing the "Delivery to Splunk success" pane.  You can also view the "Destination error logs" pane on that same page.
+	10. That there are no errors related to ingestion in Splunk.
+	11. That any firewall ports are open from Firehose to Splunk.
