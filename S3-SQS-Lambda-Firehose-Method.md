@@ -167,16 +167,16 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflow-t
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 4. Deploy the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) CloudFormation Template, once per-region (but not per-account per-region) you want to ingest logs from.  This will create the necessary resources to pick up the ELB Access Logs in an S3 bucket and send them to Splunk.  Specifically for ELB Access Logs to be sent to Splunk, these parameters need to be changed from the default values:
-	- existingS3BucketName: If you have VPC Flow Logs already being sent to an existng S3 bucket, set this parameter to the name of that bucket.
+	- existingS3BucketName: If you have ELB Access Logs already being sent to an existng S3 bucket, set this parameter to the name of that bucket.
 	- logType: `elblog`
 	splunkEventDelimiter: `space`
 	- splunkHECEndpoint: `https://{{url}}:{{port}}`
 		- For Splunk Cloud, this will be `https://http-inputs-firehose-{{stackName}}.splunkcloud.com:443`, where `{{stackName}}` is the name of your Splunk Cloud stack.
 		- For non-Splunk Cloud deployments, consult with your Splunk Architect or Splunk Admin.
 	- splunkHECToken: The value of the HEC token from step 3
-	- splunkHost: the `host` field setting on VPC Flow Log events
-	- splunkIndex: the `index` VPC Flow Log events will be sent to
-	- splunkSource: the `source` field setting on VPC Flow Log events
+	- splunkHost: the `host` field setting on ELB Access Log events
+	- splunkIndex: the `index` ELB Access Log events will be sent to
+	- splunkSource: the `source` field setting on ELB Access Log events
 	- splunkSourcetype: `aws:elb:accesslogs`
 	- splunkTimeDeliniatedField: `1`
 	- splunkTimeFormat: `deliniated-ISO8601`
