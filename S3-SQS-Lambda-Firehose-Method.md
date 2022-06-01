@@ -277,7 +277,17 @@ Sample CSV events:
 1653573068798,api,output:DistWorker,debug,connecting,appserver1.contoso.com,9103,true,false
 ```
 
-
+## Uninstallation Instructions
+1. On each log source (CloudTraill Trail, ELB, VPC, or custom log source), unconfigure the logging.
+	- If you deployed the cloudTrailToS3.yml CloudFormation template, delete the stack that was deployed.
+	- If you deployed the vpcFlowLogToS3.yml CloudFormation template, delete the stack that was deployed.
+2. Empty the bucket named `{{accountId}}-{{region}}-{{logType}}-bucket` of all files.
+	- The logType is `cloudtrail` if you deployed using the CloudTrail instructions.
+	- The logType is `vpcflowlog` if you deployed using the VPC Flow Log instructions.
+	- The logType is `elblog` if you deployed using the ELB Access Logs instructions.
+3. Delete the CloudFormation stack that deployed the resources in elbInS3ToSplunk.yml.
+4. Delete the HEC token that was deployed to Splunk to ingest the data.
+5. Remove any firewall exceptions that were created for Kinesis Data Firehose to send to Splunk over HEC.
 
 ## FAQ
 - When would I want to ingest CloudTrail logs through this method instead of using the SCDM? You would want the method described here to ingst AWS CloudTrail logs if any of the following are true:
