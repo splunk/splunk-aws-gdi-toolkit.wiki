@@ -11,7 +11,7 @@ PRs are open, and feel free to reach out to me over the [Splunk Usergroups Slack
 
 
 ## Use Case Library
-- Send [CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html), [ELB Access](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html), and/or [VPC Flow](ttps://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) logs to Splunk - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/S3-SQS-Lambda-Firehose-Method
+- Send [CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html), [ELB Access](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html), and/or [VPC Flow](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) logs to Splunk - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/S3-SQS-Lambda-Firehose-Method
 - Send events from a custom sourcetype from S3 buckets to Splunk - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/S3-SQS-Lambda-Firehose-Method
 - Implement SCDM pre-requistes using CloudFormation - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Single-AWS-Account-Ingestion-with-SCDM
 
