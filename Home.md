@@ -1,6 +1,6 @@
 # Splunk AWS GDI Toolkit
 
-The Splunk AWS GDI Toolkit is a set of resources designed to organizations easily ingest data of AWS into Splunk to improve visibility, observability, and monitoring from AWS accounts.  The toolkit consists of a series of CloudFormationt templates to enable service and get the data from those services into Splunk.  These templates can also serve as a reference or starting point for organizations looking to implement use-cases that the Splunk AWS GDI Toolkit doesn't exactly meet.
+The Splunk AWS GDI Toolkit is a set of resources designed to help organizations easily ingest data of AWS into Splunk to improve visibility, observability, and monitoring from AWS accounts.  The toolkit consists of a series of CloudFormationt templates to enable service and get the data from those services into Splunk.  These templates can also serve as a reference or starting point for organizations looking to implement use-cases that the Splunk AWS GDI Toolkit doesn't exactly meet.
 
 The goals of this toolkit are to:
 - Augment the [Splunk Cloud Data Manager](https://docs.splunk.com/Documentation/DM/latest/User/About) with CloudFormation templates to enable [pre-requisites for getting data in from single AWS accounts](https://docs.splunk.com/Documentation/DM/latest/User/AWSPrerequisites).
