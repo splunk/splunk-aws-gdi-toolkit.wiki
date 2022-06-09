@@ -292,7 +292,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-billingcu
 ````
 
 
-- Deploy vpcFlowLogToS3.yml: 
+- Deploy billingCURToS3.yml: 
 ```bash
 aws cloudformation create-stack --region us-east-1 --stack-name splunk-billingcur-to-s3 --template-body file://billingCURToS3.yml --parameters  ParameterKey=billingCURS3BucketName,ParameterValue="012345678901-us-west-2-billingcur" ParameterKey=billingCURS3BucketRegion,ParameterValue=us-west-2 ParameterKey=contact,ParameterValue=jsmith ParameterKey=stage,ParameterValue=prod 
 ````
