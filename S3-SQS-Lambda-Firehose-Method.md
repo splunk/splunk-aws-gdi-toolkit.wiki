@@ -456,6 +456,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-ndjson-to
 - Firehose is sending to the Splunk event endpoint so that the indexers do less work parsing the data, and the same HEC token can be re-used for multiple sourcetype + index combinations.
 - The AWS Account ID and region are specified everywhere to have a uniform naming structure for all of the resources created via CloudFormation, and because S3 buckets need to be globally (across every single AWS account) unique.  Using the AWS account ID was an easy way to guarantee unique bucket names.
 - Event-driven architecture to only use resources when needed.
+- Chose loosely-coupled, highly-cohesive microservices.
 - Decouple as much as possible to allow for better scaling and troubleshooting.  This was done by having clear demarcation points inside of the microservices such as CloudTrail-->S3, S3-->SQS, Lambda-->Firehose.
 
 
@@ -479,3 +480,4 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-ndjson-to
 	9. That the Kinesis Data Firehose is sending records to Splunk by going to the Amazon Kinesis delivery stream in the AWS Console, clicking the "Monitoring" tab if it's not selected, and viewing the "Delivery to Splunk success" pane.  You can also view the "Destination error logs" pane on that same page.
 	10. That there are no errors related to ingestion in Splunk.
 	11. That any firewall ports are open from Firehose to Splunk.
+	12. If you're deploying the billingCURToS3.yml file, make sure you're deploying it to us-east-1.
