@@ -263,6 +263,8 @@ Even though Billing Cost and Usage reports are written to S3 in CSV, when using 
 3. Deploy the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) CloudFormation Template, once per-region (but not per-account per-region) you want to ingest logs from.  This will create the necessary resources to pick up the cost and usage reports in an S3 bucket and send them to Splunk.  Specifically for the CUR files to be sent to Splunk, these parameters need to be changed from the default values:
 	- existingS3BucketName: If you have cost and usage reports already being sent to an existing S3 bucket, set this parameter to the name of that bucket.  If you set this setting, you'll need to create the [S3 event notification](https://docs.aws.amazon.com/AmazonS3/latest/userguide/NotificationHowTo.html) so that when a new object (file) is put (sent) to the S3 bucket, an SQS message is generated and sent to the queue.  An example of this in CloudFormation is in the "NotificationConfiguration" properties of the s3Bucket resource in the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) file.
 	- lambdaProcessorBatchSize: `1`
+	- lambdaProcessorMemorySize: `8192`
+	- lambdaProcessorTimeout: `900`
 	- logType: `billingcur`
 	- splunkCSVToJSON: `true`
 	- splunkHECEndpoint: `https://{{url}}:{{port}}`
@@ -276,6 +278,7 @@ Even though Billing Cost and Usage reports are written to S3 in CSV, when using 
 	- splunkSourcetype: `aws:billing:cur`
 	- splunkTimeFormat: `prefix-ISO8601`
 	- splunkTimePrefix: `UsageStartDate`
+	- sqsQueueVisibilityTimeoutInSecond: `930`
 	- stage: If this is going into production, set this to something like `prod`
 4. If you are not already sending AWS cost and usage reports to an S3 bucket, deploy the [S3-SQS-Lambda-Firehos-Resources/billingCURToS3.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/billingCURToS3.yml) CloudFormation Template to the **us-east-1** region.  If you're using AWS Organizations, this CloudFormation template should be deployed to the billing account.  Otherwise, deploy this CloudFormation template to each AWS account you want to retrieve events from.  The following parameter needs to be changed from their default values:
 	- billingCURS3BucketName: `{{accountId}}-{{region}}-billingcur`, where `{{accountId}}` is the AWS Account ID where the previous stack was deployed to, and where `{{region}}` is the AWS region that the previous stack was deployed to.
@@ -288,7 +291,7 @@ Even though Billing Cost and Usage reports are written to S3 in CSV, when using 
 
 - Deploy eventsInS3ToSplunk.yml: 
 ```bash
-aws cloudformation create-stack --region us-west-2 --stack-name splunk-billingcur-to-splunk --capabilities CAPABILITY_NAMED_IAM --template-body file://eventsInS3ToSplunk.yml --parameters ParameterKey=logType,ParameterValue=billingcur ParameterKey=splunkCSVToJSON,ParameterValue=true ParameterKey=logType,ParameterValue=billingcur ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-firehose-contoso.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=01234567-89ab-cdef-0123-456789abcdef  ParameterKey=splunkHost,ParameterValue=aws ParameterKey=splunkIndex,ParameterValue=main ParameterKey=splunkRemoveEmptyCSVToJsonFields,ParameterValue=true ParameterKey=splunkSource,ParameterValue=aws ParameterKey=splunkSourcetype,ParameterValue=aws:billing:cur ParameterKey=splunkTimeFormat,ParameterValue=prefix-ISO8601 ParameterKey=splunkTimePrefix,ParameterValue=UsageStartDate ParameterKey=stage,ParameterValue=prod ParameterKey=cloudWatchAlertEmail,ParameterValue=jsmith@contoso.com
+aws cloudformation create-stack --region us-west-2 --stack-name splunk-billingcur-to-splunk --capabilities CAPABILITY_NAMED_IAM --template-body file://eventsInS3ToSplunk.yml --parameters ParameterKey=lambdaProcessorBatchSize,ParameterValue=1 ParameterKey=lambdaProcessorMemorySize,ParameterValue=8192 ParameterKey=lambdaProcessorTimeout,ParameterValue=900 ParameterKey=splunkCSVToJSON,ParameterValue=true ParameterKey=logType,ParameterValue=billingcur ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-firehose-contoso.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=01234567-89ab-cdef-0123-456789abcdef  ParameterKey=splunkHost,ParameterValue=aws ParameterKey=splunkIndex,ParameterValue=main ParameterKey=splunkRemoveEmptyCSVToJsonFields,ParameterValue=true ParameterKey=splunkSource,ParameterValue=aws ParameterKey=splunkSourcetype,ParameterValue=aws:billing:cur ParameterKey=splunkTimeFormat,ParameterValue=prefix-ISO8601 ParameterKey=splunkTimePrefix,ParameterValue=UsageStartDate ParameterKey=stage,ParameterValue=prod ParameterKey=sqsQueueVisibilityTimeoutInSecond,ParameterValue=930 ParameterKey=cloudWatchAlertEmail,ParameterValue=jsmith@contoso.com 
 ````
 
 
