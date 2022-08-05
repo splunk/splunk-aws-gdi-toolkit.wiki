@@ -300,6 +300,64 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-billingcu
 aws cloudformation create-stack --region us-east-1 --stack-name splunk-billingcur-to-s3 --template-body file://billingCURToS3.yml --parameters  ParameterKey=billingCURS3BucketName,ParameterValue="012345678901-us-west-2-billingcur" ParameterKey=billingCURS3BucketRegion,ParameterValue=us-west-2 ParameterKey=contact,ParameterValue=jsmith ParameterKey=stage,ParameterValue=prod 
 ````
 
+### Route 53 Resolver Query Logging Deployment Instructions
+
+These instructions are for configuring [Route 53 resolver query logs](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-query-logs.html) to be sent to Splunk after being placed in an S3 bucket.  Route 53 query logs show DNS requests and responses made from within a VPC by sources such as EC2 instances, ECS/EKS containers, and Lambda functions.  These logs can be useful for identifying malicious activity associated with DNS events.
+
+1. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
+	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
+	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
+2. Create a HEC token with [Indexer acknowledgment](https://docs.splunk.com/Documentation/SplunkCloud/Latest/Data/AboutHECIDXAck) turned on, in Splunk to ingest the events, with these specific instructions:
+	- Make sure to enable indexer acknowledgment.
+	- Leave the sourcetype to `Automatic`.  The Lambda function will set the sourcetype before sending it to Firehose.
+	- Select the index(es) you want the data to be sent to.
+	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
+	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
+3. Package and deploy the [ta_route53](https://github.com/pdreeves/splunk-aws-gdi-toolkit/tree/main/S3-SQS-Lambda-Firehose-Resources/ta_route53) add-on that is bundled in this application.
+	1. If you use Splunk Cloud, you'll want to deploy this as a private application following [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Config/ManageApps).
+	2. If you do not use Splunk cloud, you will need to package and deploy this app to any search heads searching this data, indexers ingesting & indexing this data, and heavy forwarders receiving this data.
+4. Deploy the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) CloudFormation Template, once per-region (but not per-account per-region) you want to ingest logs from.  This will create the necessary resources to pick up the query log files in an S3 bucket and send them to Splunk.  Specifically for the the Route 53 query log files to be sent to Splunk, these parameters need to be changed from the default values:
+	- existingS3BucketName: If you have Route 53 query log files already being sent to an existing S3 bucket, set this parameter to the name of that bucket.  If you set this setting, you'll need to create the [S3 event notification](https://docs.aws.amazon.com/AmazonS3/latest/userguide/NotificationHowTo.html) so that when a new object (file) is put (sent) to the S3 bucket, an SQS message is generated and sent to the queue.  An example of this in CloudFormation is in the "NotificationConfiguration" properties of the s3Bucket resource in the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) file.
+	- lambdaProcessorBatchSize: `1`
+	- logType: `route53`
+	- splunkHECEndpoint: `https://{{url}}:{{port}}`
+		- For Splunk Cloud, this will be `https://http-inputs-firehose-{{stackName}}.splunkcloud.com:443`, where `{{stackName}}` is the name of your Splunk Cloud stack.
+		- For non-Splunk Cloud deployments, consult with your Splunk Architect or Splunk Admin.
+	- splunkHECToken: The value of the HEC token from step 3
+	- splunkHost: the `host` field setting on billing events
+	- splunkIndex: the `index` billing events will be sent to
+	- splunkSource: the `source` field setting on billing events
+	- splunkSourcetype: `aws:route53`
+	- splunkTimeFormat: `prefix-ISO8601`
+	- splunkTimePrefix: `query_timestamp`
+	- stage: If this is going into production, set this to something like `prod`
+5. If you are not already sending Route 53 query logs to an S3 bucket, deploy the [S3-SQS-Lambda-Firehos-Resources/route53QueryLogsToS3.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/route53QueryLogsToS3.yml)) CloudFormation Template for each VPC you'd like to collect Route 53 query logs from.  This means you may need to deploy this template in multiple accounts, and/or multiple times per-account.  The following parameter needs to be changed from their default values:
+	- destinationARN: The ARN where logs will be sent to.  This should be the `s3BucketArn` output from the template deployed in step 4.
+	- sourceVPCId:  The VPC ID of the VPC for which you want to capture DNS events from. Taken straight from the parameter named `resourceId` in the [AWS documentation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-route53resolver-resolverqueryloggingconfigassociation.html#cfn-route53resolver-resolverqueryloggingconfigassociation-resourceid).
+	- stage: If this is going into production, set this to something like `prod`
+7. Verify the data is being ingested.  The easiest way to do this is to wait a few minutes, then run a search like `index={{splunkIndex}} sourcetype=aws:route53 | head 100`, where `{{splunkIndex}}` is the destination index selected in step 3.
+
+
+#### Example Route 53 Resolver Query Logging Deployment via AWS CLI
+
+- Deploy eventsInS3ToSplunk.yml: 
+```bash
+aws cloudformation create-stack --region us-west-2 --stack-name route53-to-splunk --capabilities CAPABILITY_NAMED_IAM --template-body file://eventsInS3ToSplunk.yml --parameters ParameterKey=lambdaProcessorBatchSize,ParameterValue=1   ParameterKey=logType,ParameterValue=route53 ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-firehose-contoso.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=01234567-89ab-cdef-0123-456789abcdef  ParameterKey=splunkHost,ParameterValue=aws ParameterKey=splunkIndex,ParameterValue=main ParameterKey=splunkSource,ParameterValue=aws ParameterKey=splunkSourcetype,ParameterValue=aws:route53 ParameterKey=splunkTimeFormat,ParameterValue=prefix-ISO8601 ParameterKey=splunkTimePrefix,ParameterValue=query_timestamp ParameterKey=stage,ParameterValue=prod ParameterKey=cloudWatchAlertEmail,ParameterValue=jsmith@contoso.com ParameterKey=contact,ParameterValue=jsmith@contoso.com 
+
+aws cloudformation create-stack --region us-west-2 --stack-name route53-to-splunk --capabilities CAPABILITY_NAMED_IAM --template-body file://eventsInS3ToSplunk.yml --parameters ParameterKey=lambdaProcessorBatchSize,ParameterValue=1   ParameterKey=logType,ParameterValue=route53 ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-ack-zesty-zebra-tyz.stg.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=f2af5557-cb8a-4c62-a9de-0e64f9aa6bc0  ParameterKey=splunkHost,ParameterValue=aws ParameterKey=splunkIndex,ParameterValue=main ParameterKey=splunkSource,ParameterValue=aws ParameterKey=splunkSourcetype,ParameterValue=aws:route53 ParameterKey=splunkTimeFormat,ParameterValue=prefix-ISO8601 ParameterKey=splunkTimePrefix,ParameterValue=query_timestamp ParameterKey=stage,ParameterValue=prod ParameterKey=cloudWatchAlertEmail,ParameterValue=preeves@splunk.com ParameterKey=contact,ParameterValue=preeves@splunk.com
+
+````
+
+
+- Deploy route53QueryLogsToS3.yml: 
+```bash
+aws cloudformation create-stack --region us-west-2 --stack-name route53-to-s3 --template-body file://route53QueryLogsToS3.yml --parameters  ParameterKey=destinationARN,ParameterValue="arn:aws:s3:::012345678901-us-west-2-route53" ParameterKey=sourceVPCId,ParameterValue=vpc-a1b2c3d4e5f601234 ParameterKey=contact,ParameterValue=jsmith@contoso.com ParameterKey=stage,ParameterValue=prod 
+
+aws cloudformation create-stack --region us-west-2 --stack-name route53-to-s3 --template-body file://route53QueryLogsToS3.yml --parameters  ParameterKey=destinationARN,ParameterValue="arn:aws:s3:::841154226728-us-west-2-route53" ParameterKey=sourceVPCId,ParameterValue=vpc-08bd740514a827fc0 ParameterKey=contact,ParameterValue=preeves@splunk.com ParameterKey=stage,ParameterValue=prod
+````
+
 
 ### Custom Log Deployment Instructions
 
