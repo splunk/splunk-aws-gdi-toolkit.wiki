@@ -1,6 +1,6 @@
 # Splunk AWS GDI Toolkit
 
-The Splunk AWS GDI Toolkit is a set of resources designed to help organizations easily ingest data of AWS into Splunk to improve visibility, observability, and monitoring from AWS accounts.  The toolkit consists of a series of CloudFormationt templates to enable service and get the data from those services into Splunk.  These templates can also serve as a reference or starting point for organizations looking to implement use-cases that the Splunk AWS GDI Toolkit doesn't exactly meet.
+The Splunk AWS GDI Toolkit is a set of resources designed to help organizations easily ingest data of AWS into Splunk to improve visibility, observability, and monitoring from AWS accounts.  The toolkit consists of a series of CloudFormation templates to enable service and get the data from those services into Splunk.  These templates can also serve as a reference or starting point for organizations looking to implement use-cases that the Splunk AWS GDI Toolkit doesn't exactly meet.
 
 The goals of this toolkit are to:
 - Augment the [Splunk Cloud Data Manager](https://docs.splunk.com/Documentation/DM/latest/User/About) with CloudFormation templates to enable [pre-requisites for getting data in from single AWS accounts](https://docs.splunk.com/Documentation/DM/latest/User/AWSPrerequisites).
@@ -11,7 +11,7 @@ PRs are open, and feel free to reach out to me over the [Splunk Usergroups Slack
 
 
 ## Use Case Library
-- Send [CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html), [ELB Access](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html), [VPC Flow](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) , [AWS Billing Cost and Usage Reports](https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html) logs to Splunk - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/S3-SQS-Lambda-Firehose-Method
+- Send [CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html), [ELB Access](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html), [VPC Flow](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) , [AWS Billing Cost and Usage Reports](https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html), [Amazon Route 53 resolver query](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-query-logs.html) logs to Splunk - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/S3-SQS-Lambda-Firehose-Method
 - Send events from a custom sourcetype from S3 buckets to Splunk - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/S3-SQS-Lambda-Firehose-Method
 - Send events from [Amazon GuardDuty](https://aws.amazon.com/guardduty/) and [AWS Security Hub](https://aws.amazon.com/security-hub/) to Splunk - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/CloudWatch-Events-Firehose-Method
 - Implement SCDM pre-requistes using CloudFormation - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Single-AWS-Account-Ingestion-with-SCDM
