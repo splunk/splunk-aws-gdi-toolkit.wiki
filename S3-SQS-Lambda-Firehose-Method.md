@@ -443,7 +443,8 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-ndjson-to
 	- The logType is `cloudtrail` if you deployed using the CloudTrail instructions.
 	- The logType is `vpcflowlog` if you deployed using the VPC Flow Log instructions.
 	- The logType is `elblog` if you deployed using the ELB Access Logs instructions.
-3. Delete the CloudFormation stack that deployed the resources in elbInS3ToSplunk.yml.
+	- The logType is `route53` if you deployed using the ELB Access Logs instructions.
+3. Delete the CloudFormation stack that deployed the resources to configure ingestion to S3.
 4. Delete the HEC token that was deployed to Splunk to ingest the data.
 5. Remove any firewall exceptions that were created for Kinesis Data Firehose to send to Splunk over HEC.
 
