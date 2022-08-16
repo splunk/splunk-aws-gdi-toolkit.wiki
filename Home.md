@@ -14,12 +14,14 @@ PRs are open, and feel free to reach out to me over the [Splunk Usergroups Slack
 - Send [CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html), [ELB Access](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html), [VPC Flow](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) , [AWS Billing Cost and Usage Reports](https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html), [Amazon Route 53 resolver query](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-query-logs.html) logs to Splunk - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/S3-SQS-Lambda-Firehose-Method
 - Send events from a custom sourcetype from S3 buckets to Splunk - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/S3-SQS-Lambda-Firehose-Method
 - Send events from [Amazon GuardDuty](https://aws.amazon.com/guardduty/) and [AWS Security Hub](https://aws.amazon.com/security-hub/) to Splunk - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/CloudWatch-Events-Firehose-Method
+- Send [CloudWatch Metrics](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/working_with_metrics.html) to Splunk as either event-style or metric-style data -  https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/CloudWatch-Metrics-Firehose-Method .
 - Implement SCDM pre-requistes using CloudFormation - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Single-AWS-Account-Ingestion-with-SCDM
 
 ## Wiki Index
 - [Single AWS Account Ingestion with SCDM](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Single-AWS-Account-Ingestion-with-SCDM)
 - [S3-SQS-Lambda-Firehose Method](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/S3-SQS-Lambda-Firehose-Method)
 - [CloudWatch-Events-Firehose Method](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/CloudWatch-Events-Firehose-Method)
+- [CloudWatch-Metrics-Firehose Method](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/CloudWatch-Metrics-Firehose-Method)
 - [Splunk Cloud Data Manager](https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Splunk-Cloud-Data-Manager)
 
 ## When to use Splunk Data Manager or Splunk AWS GDI Toolkit
