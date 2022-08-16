@@ -94,7 +94,9 @@ aws cloudformation create-stack --region us-west-2 --stack-name cwmetrics-to-spl
 
 ## FAQ
 
-- **How can I see what resources are being deployed?**  You can see the resources that are going to be deployed in the [CloudFormation template](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml)).
+- **What namespaces are sent to Splunk?**  By default, every metric in every namespace is sent to Splunk.
+- **How can I customize the data being sent to Splunk?**  To customize the data being sent to Splunk, you'll want to modify the resource named `cwMetricsStream` in the [CloudFormation template](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchMetrics-Firehose-Resources/cwMetricsToSplunk.yml) to define either `ExcludeFilters` or `IncludeFilters`.  We recommend referencing the [AWS documentation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-cloudwatch-metricstream.html) for assistance with defining these. 
+- **How can I see what resources are being deployed?**  You can see the resources that are going to be deployed in the [CloudFormation template](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchMetrics-Firehose-Resources/cwMetricsToSplunk.yml).
  - **Do I have to create 1 HEC token per sourcetype + index combination, or can I use the same HEC token for multiple sourcetype + index combinations?**  You can re-use an existing HEC token as long as the HEC token is configured to send to all of the indexes you want to send data to using that HEC token.
  - **Why is the CAPABILITY_NAMED_IAM capability required to deploy cwMetricsToSplunk.yml?**  There are IAM roles and permissions with custom names defined.  The IAM roles/permissions are required to grant resources access to other resources (eg Lambda to be able to pull the log files from the S3 bucket), and custom names were set for uniform naming across all the resources deployed in the stack.
 - **I found a typo.  What should I do?**  Feel free to message me on the community Slack or submit a PR.  I'm really bad at typos.  Thank you!
