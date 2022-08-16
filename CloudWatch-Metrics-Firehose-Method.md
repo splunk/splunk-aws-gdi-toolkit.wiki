@@ -21,7 +21,7 @@ graph TB;
 
 ## Splunk Dashboard
 
-There is code for a Splunk Dashboard Studio dashboard located in https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/splunkDashboard.json that can be used to check the health of the different events coming in through this method.
+There is code for Splunk dashboards located in https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/splunkDashboard.json that can be used to check the health of the different events coming in through this method.
 
 ## Deployment Instructions
 
@@ -98,7 +98,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name cwmetrics-to-spl
  - **Do I have to create 1 HEC token per sourcetype + index combination, or can I use the same HEC token for multiple sourcetype + index combinations?**  You can re-use an existing HEC token as long as the HEC token is configured to send to all of the indexes you want to send data to using that HEC token.
  - **Why is the CAPABILITY_NAMED_IAM capability required to deploy cwMetricsToSplunk.yml?**  There are IAM roles and permissions with custom names defined.  The IAM roles/permissions are required to grant resources access to other resources (eg Lambda to be able to pull the log files from the S3 bucket), and custom names were set for uniform naming across all the resources deployed in the stack.
 - **I found a typo.  What should I do?**  Feel free to message me on the community Slack or submit a PR.  I'm really bad at typos.  Thank you!
-- **How can I see statistics (event latency, license usage, event count, etc) about data coming in through this method of sending data to Splunk?**  There's [code for a dashboard located that you can use](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/splunkDashboard.json) that reports on this type of information.
+- **How can I see statistics (event latency, license usage, event count, etc) about data coming in through this method of sending data to Splunk?**  There is [code for dashboards located that you can use](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/) that reports on this type of information.
 - **I have another question.  What should I do?**   Feel free to message me on the community Slack!  I'd love to help.
 
 
