@@ -5,6 +5,8 @@
 [AWS CloudWatch Logs](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html) contains valuable log events from AWS services such as Lambda and API Gateway, as well a custom applications running on AWS.  These events can be easily ingested into Splunk for analysis, correlation, and long-term storage.  These events can be streamed from CloudWatch Logs to Firehose, processed by a Lambda function, then sent onto Splunk from Firehose over the HTTP Event Collector (HEC).  In the event that the Firehose cannot reach Splunk, events are sent to an S3 backsplash bucket for later retrieval.
 
 Visual overview:
+[![](https://mermaid.ink/img/pako:eNpNkE1rwzAMhv-K8GmD9rRbBjuk3SissEEHO8Q9aLaSmDh28AdjNP3vU5KVRRdJr17ZD7oI5TWJQjQBhxY-ykfpZFLfttpZn_UnJtXC0TfxPOmdrqtX4yiaCHtMCC8mUOsjzdM42Oy66jSnRXkoUXWsY2yru5sZ_kUos-oo3bMbOCz2Xxqr45zgPXhFMfpw_mPabp-YYLFywe2ysF6-eWZYbsbD825cyFbim4Majc2BIJLTxjWQPCzk45p6elhsRE-hR6P5TpfpMylSSz1JUXCpMXRSSHdlH-bkTz9OiSKFTBuRB42J9gb5vL0oarSRrr9qC4OI?type=png)](https://mermaid.live/edit#pako:eNpNkE1rwzAMhv-K8GmD9rRbBjuk3SissEEHO8Q9aLaSmDh28AdjNP3vU5KVRRdJr17ZD7oI5TWJQjQBhxY-ykfpZFLfttpZn_UnJtXC0TfxPOmdrqtX4yiaCHtMCC8mUOsjzdM42Oy66jSnRXkoUXWsY2yru5sZ_kUos-oo3bMbOCz2Xxqr45zgPXhFMfpw_mPabp-YYLFywe2ysF6-eWZYbsbD825cyFbim4Majc2BIJLTxjWQPCzk45p6elhsRE-hR6P5TpfpMylSSz1JUXCpMXRSSHdlH-bkTz9OiSKFTBuRB42J9gb5vL0oarSRrr9qC4OI)
+
 Mermaid code of visual overview:
 ```
 graph TB;
