@@ -21,11 +21,11 @@ graph TB;
 
 ## Splunk Dashboard
 
-There is code for Splunk dashboards located in https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/splunkDashboard.json that can be used to check the health of the different events coming in through this method.
+There is code for Splunk dashboards located in https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/splunkDashboard-metric.json and https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/splunkDashboard-event.json that can be used to check the health of the different events coming in through this method.
 
 ## Deployment Instructions
 
-These instructions are for configuring [Amazon CloudWatch Metrics Data](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/working_with_metrics.html) to be sent to Splunk.  As part of the deployment, an [CloudWatch Metrics Stream](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Metric-Streams.html) is created so that CloudWatch Metrics data is streamed to Splunk.  This can be significantly cheaper than using a pull-based method where the CloudWatch API is called to retrieve this data.
+These instructions are for configuring [Amazon CloudWatch Metrics Data](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/working_with_metrics.html) to be sent to Splunk.  As part of the deployment, a [CloudWatch Metrics Stream](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Metric-Streams.html) is created so that CloudWatch Metrics data is streamed to Splunk.  This can be significantly cheaper than using a pull-based method where the CloudWatch API is called to retrieve this data.
 
 1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).
 	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
@@ -52,11 +52,9 @@ These instructions are for configuring [Amazon CloudWatch Metrics Data](https://
 	- splunkSource: the `source` field setting on CloudWatch Metrics data
 5. Verify the data is being ingested.  The easiest way to do this is to wait a few minutes, then run a search like `index={{splunkIndex}} sourcetype=aws:cloudwatch | head 100` for event-style data or `|mpreview index={{splunkIndex}} sourcetype=aws:cloudwatch:metric | head 100` for metric-style data, where `{{splunkIndex}}` is the destination index selected in step 3.
 
-- Deploy sourceToSplunk.yml: 
+- Deploy cwMetricsToSplunk.yml: 
 ```bash
 aws cloudformation create-stack --region us-west-2 --stack-name cwmetrics-to-splunk --capabilities CAPABILITY_NAMED_IAM --template-body file://cwMetricsToSplunk.yml --parameters ParameterKey=splunkEventType,ParameterValue=event ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-firehose-contoso.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=01234567-89ab-cdef-0123-456789abcdef ParameterKey=splunkHost,ParameterValue=cwMetrics ParameterKey=splunkIndex,ParameterValue=aws  ParameterKey=splunkSource,ParameterValue=cwMetrics ParameterKey=stage,ParameterValue=prod ParameterKey=cloudWatchAlertEmail,ParameterValue=jsmith@contoso.com ParameterKey=contact,ParameterValue=jsmith@contoso.com
-
-aws cloudformation create-stack --region us-west-2 --stack-name cwmetrics-to-splunk --capabilities CAPABILITY_NAMED_IAM --template-body file://cwMetricsToSplunk.yml --parameters ParameterKey=splunkEventType,ParameterValue=event ParameterKey=splunkHECEndpoint,ParameterValue=https://http-inputs-preeves-iguana-zop.stg.splunkcloud.com:443 ParameterKey=splunkHECToken,ParameterValue=f83dcfeb-820e-427b-8a08-4817447772fb ParameterKey=splunkHost,ParameterValue=cwMetrics ParameterKey=splunkIndex,ParameterValue=aws ParameterKey=splunkSource,ParameterValue=cwMetrics ParameterKey=stage,ParameterValue=prod ParameterKey=cloudWatchAlertEmail,ParameterValue=preeves@splunk.com ParameterKey=contact,ParameterValue=preeves@splunk.com
 ````
 
 
