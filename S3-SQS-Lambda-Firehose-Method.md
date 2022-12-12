@@ -441,12 +441,12 @@ These instructions are for configuring events from a log type to be sent to Splu
 		- For Splunk Cloud, this will be `https://http-inputs-firehose-{{stackName}}.splunkcloud.com:443`, where `{{stackName}}` is the name of your Splunk Cloud stack.
 		- For non-Splunk Cloud deployments, consult with your Splunk Architect or Splunk Admin.
 	- splunkHECToken: The value of the HEC token from step 3
-	- splunkHost: the `host` field setting on ELB Access Log events
-	- splunkIgnoreFirstLine: Set to true if you don't want the first line sent to Splunk.
+	- splunkHost: the `host` field setting in these events
+	- splunkIgnoreFirstLine: Set to true if you don't want the first line sent to Splunk
 	- splunkJSONFormat: If the file ends in `.json`, this value tells the Lambda function how to process the event.
-	- splunkIndex: the `index` ELB Access Log events will be sent to
-	- splunkSource: the `source` field setting on ELB Access Log events
-	- splunkSourcetype: `aws:elb:accesslogs`
+	- splunkIndex: the `index` events will be sent to
+	- splunkSource: the `source` field setting in these events
+	- splunkSourcetype: the `sourcetype` field setting in these events
 	- splunkTimeDelineatedField: If the events are delineated, set this numerical value of where the timestamp is set in the event, with the first field being 0 (because arrays start at 0).
 	- splunkTimeFormat: Set this to the how the timestamp is formatted.  For delineated events, select one of the values starting with `delineated-`, and for timestamps that have preceding characters or are at the very beginning of the event select one starting with `prefix-`.  If the timestamp is in [ISO8601](https://en.wikipedia.org/wiki/ISO_8601) format, select one ending in `ISO8601`, but if the timestamp is in [Unix time](https://en.wikipedia.org/wiki/Unix_time) select one ending in `epoch`.
 	- splunkTimePrefix: If the event timestamp is preceded by characters (such as `eventTime`), enter those characters here.
