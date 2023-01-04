@@ -216,7 +216,7 @@ These instructions are for configuring [AWS ELB Access Logs](https://docs.aws.am
 	- splunkIndex: the `index` ELB Access Log events will be sent to
 	- splunkSource: the `source` field setting on ELB Access Log events
 	- splunkSourcetype: `aws:elb:accesslogs`
-	- splunkTimeDelineatedField: `1`
+	- splunkTimeDelineatedField: For [application load balancer logs](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html#access-log-entry-format) use `1`, for [network load balancer logs](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-access-logs.html#access-log-entry-format) use `2`, or for [classic load balancer logs](https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/access-log-collection.html#access-log-entry-format) use `0`
 	- splunkTimeFormat: `delineated-ISO8601`
 	- stage: If this is going into production, set this to something like `prod`
 5. On each ELB (ALB or NLB) you want to collect logs from, enable logging and configure the logs to be written to the S3 bucket created in step 4 or that's already in use for these logs.
@@ -234,7 +234,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-elblog-to
 ````
 
 
-#### Sample ELB Access Log Events
+#### Sample ELB Application Load Balancer Access Log Events
 
 ```
 http 2022-05-23T18:14:27.251617Z app/gditoolkit-elbv2-14MI7OWL3PLKA/5d0bd31f3e9aecb8 180.129.199.58:59892 172.21.11.125:80 0.001 0.001 0.000 200 200 548 3428 "GET http://gditoolkit-elbv2-14mi7owl3plka-1413486595.us-west-2.elb.amazonaws.com:80/ HTTP/1.1" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/101.0.4951.64 Safari/537.36" - - arn:aws:elasticloadbalancing:us-west-2:012345678901:targetgroup/gdiDemo/6206628e2424a61e "Root=1-628bcf03-5c8fb6455464990b1c7ae840" "-" "-" 0 2022-05-23T18:14:27.248000Z "forward" "-" "-" "172.21.11.125:80" "200" "-" "-"
