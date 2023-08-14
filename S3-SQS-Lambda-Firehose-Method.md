@@ -443,7 +443,7 @@ These instructions are for configuring events from a log type to be sent to Splu
 	- splunkHECToken: The value of the HEC token from step 3
 	- splunkHost: the `host` field setting in these events
 	- splunkIgnoreFirstLine: Set to true if you don't want the first line sent to Splunk
-	- splunkJSONFormat: If the file ends in `.json`, this value tells the Lambda function how to process the event.
+	- splunkJSONFormat: If the file has events in NDJSON format, this value tells the Lambda function how to process the event.
 	- splunkIndex: the `index` events will be sent to
 	- splunkSource: the `source` field setting in these events
 	- splunkSourcetype: the `sourcetype` field setting in these events
