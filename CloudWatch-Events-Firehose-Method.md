@@ -123,3 +123,5 @@ aws cloudformation create-stack --region us-west-2 --stack-name securityHubFindi
 	3. That the event source (ex GuardDuty or Security Hub) are generating events and sending to CloudWatch Events.
 	4. That there are no errors related to ingestion in Splunk.
 	5. That any firewall ports are open from Firehose to Splunk.
+- **Not all of the events are getting to Splunk or Kinesis Data Firehose is being throttled.**
+	- Kinesis Data Firehose has a number of [quotas](https://docs.aws.amazon.com/firehose/latest/dev/limits.html) associated with each Firehose.  You can check whether you're being throttled by navigating to the monitoring tab in the AWS console for the Firehose and checking if the "Throttled records (Count)" value is greater than zero.  If the Firehose is being throttled, you can use the [Amazon Kinesis Data Firehose Limits form](https://console.aws.amazon.com/support/home#/case/create?issueType=service-limit-increase&limitType=service-code-kinesis-firehose) to request that quota be increased.
