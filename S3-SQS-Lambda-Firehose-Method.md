@@ -644,3 +644,5 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-parquet-t
 	10. That there are no errors related to ingestion in Splunk.
 	11. That any firewall ports are open from Firehose to Splunk.
 	12. If you're deploying the billingCURToS3.yml file, make sure you're deploying it to us-east-1.
+- **Not all of the events are getting to Splunk or Kinesis Data Firehose is being throttled.**
+	- Kinesis Data Firehose has a number of [quotas](https://docs.aws.amazon.com/firehose/latest/dev/limits.html) associated with each Firehose.  You can check whether you're being throttled by navigating to the monitoring tab in the AWS console for the Firehose and checking if the "Throttled records (Count)" value is greater than zero.  If the Firehose is being throttled, you can use the [Amazon Kinesis Data Firehose Limits form](https://console.aws.amazon.com/support/home#/case/create?issueType=service-limit-increase&limitType=service-code-kinesis-firehose) to request that quota be increased.
