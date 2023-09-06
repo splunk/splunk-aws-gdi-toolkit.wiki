@@ -16,7 +16,7 @@ PRs are open, and feel free to reach out to me over the [Splunk Usergroups Slack
 - Send events from [Amazon GuardDuty](https://aws.amazon.com/guardduty/) and [AWS Security Hub](https://aws.amazon.com/security-hub/) to Splunk - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/CloudWatch-Events-Firehose-Method
 - Send [CloudWatch Metrics](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/working_with_metrics.html) to Splunk as either event-style or metric-style data -  https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/CloudWatch-Metrics-Firehose-Method
 - Send [CloudWatch Logs](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html) to Splunk as events - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/CloudWatchLogs-Firehose-Method
-- Send [VPC Flow](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) logs to Splunk without the need for CloudWatch Logs or S3 - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/VPC-Flow-Logs-Firehos-Method
+- Send [VPC Flow](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) logs to Splunk without the need for CloudWatch Logs or S3 - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/VPC-Flow-Logs-Firehose-Method
 - Implement SCDM pre-requistes using CloudFormation - https://github.com/pdreeves/splunk-aws-gdi-toolkit/wiki/Single-AWS-Account-Ingestion-with-SCDM
 
 ## Wiki Index
