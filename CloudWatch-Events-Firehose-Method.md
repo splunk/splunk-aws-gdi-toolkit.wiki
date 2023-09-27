@@ -24,7 +24,7 @@ graph TB;
 
 ## Splunk Dashboard
 
-There is code for a Splunk Dashboard Studio dashboard located in https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchEvents-Firehose-Resources/splunkDashboard.json that can be used to check the health of the different events coming in through this method.
+There is code for a Splunk Dashboard Studio dashboard located in https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchEvents-Firehose-Resources/splunkDashboard.json that can be used to check the health of the different events coming in through this method.
 
 ## Deployment Instructions
 
@@ -50,7 +50,7 @@ These instructions are for configuring [Amazon GuardDuty](https://aws.amazon.com
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 4. Configure GuardDuty by following [the documented instructions from AWS](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_accounts.html).
-5. Deploy the [CloudWatchEvents-Firehose-Resources/sourceToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchEvents-Firehose-Resources/sourceToSplunk.yml) CloudFormation Template in the administrator account used in step 4.  This will create the necessary resources to pick up the GuardDuty events and send them to Splunk.  Specifically for GuardDuty events to be sent to Splunk, these parameters need to be changed from the default values:
+5. Deploy the [CloudWatchEvents-Firehose-Resources/sourceToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchEvents-Firehose-Resources/sourceToSplunk.yml) CloudFormation Template in the administrator account used in step 4.  This will create the necessary resources to pick up the GuardDuty events and send them to Splunk.  Specifically for GuardDuty events to be sent to Splunk, these parameters need to be changed from the default values:
 	- logType: `guardduty`
 	- splunkHECEndpoint: `https://{{url}}:{{port}}`
 		- For Splunk Cloud, this will be `https://http-inputs-firehose-{{stackName}}.splunkcloud.com:443`, where `{{stackName}}` is the name of your Splunk Cloud stack.
@@ -84,7 +84,7 @@ These instructions are for configuring [AWS Security Hub](https://aws.amazon.com
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 4. Configure Security Hub by following [the documented instructions from AWS](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-accounts.html).
-5. Deploy the [CloudWatchEvents-Firehose-Resources/sourceToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchEvents-Firehose-Resources/sourceToSplunk.yml) CloudFormation Template in the administrator account used in step 4.  This will create the necessary resources to pick up the GuardDuty events and send them to Splunk.  Specifically for GuardDuty events to be sent to Splunk, these parameters need to be changed from the default values:
+5. Deploy the [CloudWatchEvents-Firehose-Resources/sourceToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchEvents-Firehose-Resources/sourceToSplunk.yml) CloudFormation Template in the administrator account used in step 4.  This will create the necessary resources to pick up the GuardDuty events and send them to Splunk.  Specifically for GuardDuty events to be sent to Splunk, these parameters need to be changed from the default values:
 	- logType: `securityhub`
 	- splunkHECEndpoint: `https://{{url}}:{{port}}`
 		- For Splunk Cloud, this will be `https://http-inputs-firehose-{{stackName}}.splunkcloud.com:443`, where `{{stackName}}` is the name of your Splunk Cloud stack.

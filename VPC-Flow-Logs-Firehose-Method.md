@@ -21,7 +21,7 @@ graph TB;
 
 ## Splunk Dashboard
 
-There is code for a Splunk Dashboard Studio dashboard located in https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/VPCFlowLogs-Firehose-Resources/splunkDashboard.json that can be used to check the health of the different events coming in through this method.
+There is code for a Splunk Dashboard Studio dashboard located in https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/VPCFlowLogs-Firehose-Resources/splunkDashboard.json that can be used to check the health of the different events coming in through this method.
 
 ## Deployment Instructions
 
@@ -46,13 +46,13 @@ These instructions are for configuring [AWS VPC Flow Logs](https://docs.aws.amaz
 	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
-4. Deploy the [VPCFlowLogs-Firehose-Resources/kdfToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/VPCFlowLogs-Firehose-Resources/kdfToSplunk.yml) CloudFormation Template in each region in each account that VPC Flow Logs need to be collected from.  This will create the necessary resources to receive the VPC Flow Logs and send them to Splunk over HEC.   Specifically for VPC Flow Logs to be sent to Splunk, these parameters need to be set:
+4. Deploy the [VPCFlowLogs-Firehose-Resources/kdfToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/VPCFlowLogs-Firehose-Resources/kdfToSplunk.yml) CloudFormation Template in each region in each account that VPC Flow Logs need to be collected from.  This will create the necessary resources to receive the VPC Flow Logs and send them to Splunk over HEC.   Specifically for VPC Flow Logs to be sent to Splunk, these parameters need to be set:
 	- splunkHECEndpoint: `https://{{url}}:{{port}}`
 		- For Splunk Cloud, this will be `https://http-inputs-firehose-{{stackName}}.splunkcloud.com:443`, where `{{stackName}}` is the name of your Splunk Cloud stack.
 		- For non-Splunk Cloud deployments, consult with your Splunk Architect or Splunk Admin.
 	- splunkHECToken: The value of the HEC token from step 3
 	- stage: If this is going into production, set this to something like `prod`
-5. Configure VPC Flow Logs to be sent to the Kinesis Data Firehose deployed in step 4.  Example code is available here: [VPCFlowLogs-Firehose-Resources/vpcFlowLogsToKDF.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/VPCFlowLogs-Firehose-Resources/vpcFlowLogsToKDF.yml).  Specifically with this CloudFormation template, the following parameters need to be set:
+5. Configure VPC Flow Logs to be sent to the Kinesis Data Firehose deployed in step 4.  Example code is available here: [VPCFlowLogs-Firehose-Resources/vpcFlowLogsToKDF.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/VPCFlowLogs-Firehose-Resources/vpcFlowLogsToKDF.yml).  Specifically with this CloudFormation template, the following parameters need to be set:
 	- kdfArn: The ARN of the Kinesis Data Firehose configured in step 4.
 	- vpcFlowLogResourceId: The ID of the subnet, network interface, or VPC for which you want to create a flow log. Taken straight from the parameter named `resourceId` in the AWS documentation.
 	- vpcFlowLogResourceType: The type of resource for which to create the flow log. Select NetworkInterface if you specified an ENI for vpcFlowLogResourceId, "Subnet" if you specified a subnet ID for vpcFlowLogResourceId, or "VPC" if you specified a VPC ID for vpcFlowLogResourceId"

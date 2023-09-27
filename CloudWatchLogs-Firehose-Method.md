@@ -24,7 +24,7 @@ graph TB;
 
 ## Splunk Dashboard
 
-There is code for Splunk dashboards located in https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchLogs-Firehose-Resources/splunkDashboard.json that can be used to check the health of the different events coming in through this method.
+There is code for Splunk dashboards located in https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchLogs-Firehose-Resources/splunkDashboard.json that can be used to check the health of the different events coming in through this method.
 
 ## Deployment Instructions
 
@@ -44,7 +44,7 @@ These instructions are for configuring [Amazon CloudWatch Logs events](https://d
 	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
-4. Deploy the [CloudWatchLogs-Firehose-Resources/cwlToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchLogs-Firehose-Resources/cwlToSplunk.yml) CloudFormation template in each region, in each account you want to collect CloudWatch Logs events from.  This may mean you need to deploy this CloudFormation template multiple times.  This template will create the necessary resources to stream CloudWatch log events to Firehose, transform the events to be formatted correctly, then send them onto Splunk.  These parameters need to be changed from the default values:
+4. Deploy the [CloudWatchLogs-Firehose-Resources/cwlToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchLogs-Firehose-Resources/cwlToSplunk.yml) CloudFormation template in each region, in each account you want to collect CloudWatch Logs events from.  This may mean you need to deploy this CloudFormation template multiple times.  This template will create the necessary resources to stream CloudWatch log events to Firehose, transform the events to be formatted correctly, then send them onto Splunk.  These parameters need to be changed from the default values:
 	- cwlLogGroupName: The CloudWatch log group name containing events to be sent to Splunk.
 	- logType: A description of the logs to be sent to Splunk.  Used in AWS resource naming.
 	- splunkHECEndpoint: `https://{{url}}:{{port}}`
@@ -65,11 +65,11 @@ aws cloudformation create-stack --region us-west-2 --stack-name lambda-cwl-to-sp
 ## FAQ
 
 - **What events in a LogGroup are sent to Splunk?**  Since no [filter](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/SubscriptionFilters.html) is specified, by default all events in a single CloudWatch log group will be sent to Splunk.
-- **How can I see what resources are being deployed?**  You can see the resources that are going to be deployed in the [CloudFormation template](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchLogs-Firehose-Resources/cwlToSplunk.yml).
+- **How can I see what resources are being deployed?**  You can see the resources that are going to be deployed in the [CloudFormation template](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchLogs-Firehose-Resources/cwlToSplunk.yml).
  - **Do I have to create 1 HEC token per sourcetype + index combination, or can I use the same HEC token for multiple sourcetype + index combinations?**  You can re-use an existing HEC token as long as the HEC token is configured to send to all of the indexes you want to send data to using that HEC token.
  - **Why is the CAPABILITY_NAMED_IAM capability required to deploy cwlToSplunk.yml?**  There are IAM roles and permissions with custom names defined.  The IAM roles/permissions are required to grant resources access to other resources (eg Lambda to be able to pull the log files from the S3 bucket), and custom names were set for uniform naming across all the resources deployed in the stack.
 - **I found a typo.  What should I do?**  Feel free to message me on the community Slack or submit a PR.  I'm really bad at typos.  Thank you!
-- **How can I see statistics (event latency, license usage, event count, etc) about data coming in through this method of sending data to Splunk?**  There is [code for dashboards located that you can use](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchLogs-Firehose-Resources/) that reports on this type of information.
+- **How can I see statistics (event latency, license usage, event count, etc) about data coming in through this method of sending data to Splunk?**  There is [code for dashboards located that you can use](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchLogs-Firehose-Resources/) that reports on this type of information.
 - **I have another question.  What should I do?**   Feel free to message me on the community Slack!  I'd love to help.
 
 

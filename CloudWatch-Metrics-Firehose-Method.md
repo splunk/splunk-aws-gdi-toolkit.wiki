@@ -21,7 +21,7 @@ graph TB;
 
 ## Splunk Dashboard
 
-There is code for Splunk dashboards located in https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/splunkDashboard-metric.json and https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/splunkDashboard-event.json that can be used to check the health of the different events coming in through this method.
+There is code for Splunk dashboards located in https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/splunkDashboard-metric.json and https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/splunkDashboard-event.json that can be used to check the health of the different events coming in through this method.
 
 ## Deployment Instructions
 
@@ -41,7 +41,7 @@ These instructions are for configuring [Amazon CloudWatch Metrics Data](https://
 	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
-4. Deploy the [CloudWatchmetrics-Firehose-Resources/cwMetricsToSplunk.yml](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/cwMetricsToSplunk.yml) CloudFormation template in each region, in each account you want to collect CloudWatch Metrics data from.  This may mean you need to deploy this CloudFormation template multiple times.  This template will create the necessary resources to stream CloudWatch Metrics data to Firehose, transform the events to be formatted correctly, then send them onto Splunk.  These parameters need to be changed from the default values:
+4. Deploy the [CloudWatchmetrics-Firehose-Resources/cwMetricsToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/cwMetricsToSplunk.yml) CloudFormation template in each region, in each account you want to collect CloudWatch Metrics data from.  This may mean you need to deploy this CloudFormation template multiple times.  This template will create the necessary resources to stream CloudWatch Metrics data to Firehose, transform the events to be formatted correctly, then send them onto Splunk.  These parameters need to be changed from the default values:
 	- splunkEventType: Select `event` if you want to send event-style messages to Splunk, or `metric` to send metric-style messages to Splunk.
 	- splunkHECEndpoint: `https://{{url}}:{{port}}`
 		- For Splunk Cloud, this will be `https://http-inputs-firehose-{{stackName}}.splunkcloud.com:443`, where `{{stackName}}` is the name of your Splunk Cloud stack.
@@ -93,12 +93,12 @@ aws cloudformation create-stack --region us-west-2 --stack-name cwmetrics-to-spl
 ## FAQ
 
 - **What namespaces are sent to Splunk?**  By default, every metric in every namespace is sent to Splunk.
-- **How can I customize the data being sent to Splunk?**  To customize the data being sent to Splunk, you'll want to modify the resource named `cwMetricsStream` in the [CloudFormation template](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchMetrics-Firehose-Resources/cwMetricsToSplunk.yml) to define either `ExcludeFilters` or `IncludeFilters`.  We recommend referencing the [AWS documentation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-cloudwatch-metricstream.html) for assistance with defining these. 
-- **How can I see what resources are being deployed?**  You can see the resources that are going to be deployed in the [CloudFormation template](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchMetrics-Firehose-Resources/cwMetricsToSplunk.yml).
+- **How can I customize the data being sent to Splunk?**  To customize the data being sent to Splunk, you'll want to modify the resource named `cwMetricsStream` in the [CloudFormation template](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchMetrics-Firehose-Resources/cwMetricsToSplunk.yml) to define either `ExcludeFilters` or `IncludeFilters`.  We recommend referencing the [AWS documentation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-cloudwatch-metricstream.html) for assistance with defining these. 
+- **How can I see what resources are being deployed?**  You can see the resources that are going to be deployed in the [CloudFormation template](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchMetrics-Firehose-Resources/cwMetricsToSplunk.yml).
  - **Do I have to create 1 HEC token per sourcetype + index combination, or can I use the same HEC token for multiple sourcetype + index combinations?**  You can re-use an existing HEC token as long as the HEC token is configured to send to all of the indexes you want to send data to using that HEC token.
  - **Why is the CAPABILITY_NAMED_IAM capability required to deploy cwMetricsToSplunk.yml?**  There are IAM roles and permissions with custom names defined.  The IAM roles/permissions are required to grant resources access to other resources (eg Lambda to be able to pull the log files from the S3 bucket), and custom names were set for uniform naming across all the resources deployed in the stack.
 - **I found a typo.  What should I do?**  Feel free to message me on the community Slack or submit a PR.  I'm really bad at typos.  Thank you!
-- **How can I see statistics (event latency, license usage, event count, etc) about data coming in through this method of sending data to Splunk?**  There is [code for dashboards located that you can use](https://github.com/pdreeves/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/) that reports on this type of information.
+- **How can I see statistics (event latency, license usage, event count, etc) about data coming in through this method of sending data to Splunk?**  There is [code for dashboards located that you can use](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/) that reports on this type of information.
 - **I have another question.  What should I do?**   Feel free to message me on the community Slack!  I'd love to help.
 
 
