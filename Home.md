@@ -39,7 +39,7 @@ graph TD;
 	usingOrg{Are you using AWS Organization and/or Landing Zones?}
 	costOrLtency{Do you want to minimize lowering cost or data latency?}
 	SCDM([Use Data Manager, referencing the CloudFormation Templates here for prerequisites])
-	sAWSGDITK([Use the CoudFormation Templates here])
+	sAWSGDITK([Use the CloudFormation Templates here])
 	start-->usingOrg
 	usingOrg-->|No|costOrLtency
 	costOrLtency-->|Minimize latency|SCDM
