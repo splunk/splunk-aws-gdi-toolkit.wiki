@@ -5,18 +5,18 @@
 [AWS CloudWatch Metrics](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/working_with_metrics.html) data contains useful information on metrics associated with services, such as CPU usage on EC2 instances, load balancer error counts, and S3 bucket size.  This data can be easily ingested into Splunk for easy analysis and long-term storage.  This data can be streamed directly from CloudWatch Metrics to Firehose, then sent onto Splunk from Firehose over the HTTP Event Collector (HEC).  In the event that the Firehose cannot reach Splunk, events are sent to an S3 backsplash bucket for later retrieval.  This data can be sent either as JSON-formatted events to a traditional event index, or as [metrics to a metrics index](https://docs.splunk.com/Documentation/SplunkCloud/latest/Metrics/Overview).
 
 Visual overview:
-[![](https://mermaid.ink/img/pako:eNpNkEFrwzAMhf-K0GmF9rRbBjuk7RjssEMLO8Q9CFtpTGI72DJjNP3v85qU9STpvYc-pAvqYBgrPEcaOzjWL8or0d-u2Q4hmy8S3YFjiVan05_Vm7b5sJ6TTbAjIXizkbuQ-Oamcci-bw63MivPNem-6JS65ukehn8R6qx7ltVpAW82r4WxoMowve-307z3Qfz00JIdcmRI7I31Z5AAM3d6ZOIaHUdH1pQjL8oDKJSOHSusSmso9gqVv5ZcHg0J742VELFqaUi8RsoSDj9eYyUx8z20s1Qe5pbU9Re3BXaX)](https://mermaid.live/edit#pako:eNpNkEFrwzAMhf-K0GmF9rRbBjuk7RjssEMLO8Q9CFtpTGI72DJjNP3v85qU9STpvYc-pAvqYBgrPEcaOzjWL8or0d-u2Q4hmy8S3YFjiVan05_Vm7b5sJ6TTbAjIXizkbuQ-Oamcci-bw63MivPNem-6JS65ukehn8R6qx7ltVpAW82r4WxoMowve-307z3Qfz00JIdcmRI7I31Z5AAM3d6ZOIaHUdH1pQjL8oDKJSOHSusSmso9gqVv5ZcHg0J742VELFqaUi8RsoSDj9eYyUx8z20s1Qe5pbU9Re3BXaX)
+[![](https://mermaid.ink/img/pako:eNpVkM1qwzAQhF9l2VMLyak3Fwp1fuil9JBCD1YOi7SJhS3JSCtKG-fdq9oJaU-7fDPsSHNCHQxjhcdIQwvv9aPySvSna1Z9yOaDRLfgWKLVaf8rkaPv4JvnacCahGBrI7ch8aSnoc--a3bTmMlDTbornFLb3F3NcINQZ92x3O8v0cvl05xyyytofNmsxvn6f_7m4UC2z5EhsTfWH0ECzA8Y_4bjAh1HR9aU_56UB1AoLTtWWJXVUOwUKn8uPsoSdl9eYyUx8wLzYEh4banU5LA6UJ8KZWMlxNe5wKnHq3MzKRfj-QdrUIIA?type=png)](https://mermaid.live/edit#pako:eNpVkM1qwzAQhF9l2VMLyak3Fwp1fuil9JBCD1YOi7SJhS3JSCtKG-fdq9oJaU-7fDPsSHNCHQxjhcdIQwvv9aPySvSna1Z9yOaDRLfgWKLVaf8rkaPv4JvnacCahGBrI7ch8aSnoc--a3bTmMlDTbornFLb3F3NcINQZ92x3O8v0cvl05xyyytofNmsxvn6f_7m4UC2z5EhsTfWH0ECzA8Y_4bjAh1HR9aU_56UB1AoLTtWWJXVUOwUKn8uPsoSdl9eYyUx8wLzYEh4banU5LA6UJ8KZWMlxNe5wKnHq3MzKRfj-QdrUIIA)
 
 Mermaid code of visual overview:
 ```
 graph TB;
 	cwm[CloudWatch metrics]
-	kdf[Kinesis Data Firehose]
+	amazon[Amazon Data Firehose]
 	splunk[Splunk]
 	s3Backsplash[(Firehose Backsplash Bucket)]
-	cwm-->kdf
-	kdf-->|HEC|splunk
-	kdf-->|On failure sending to Splunk|s3Backsplash
+	cwm-->amazon
+	amazon-->|HEC|splunk
+	amazon-->|On failure sending to Splunk|s3Backsplash
 ```
 
 ## Splunk Dashboard
@@ -30,7 +30,7 @@ These instructions are for configuring [Amazon CloudWatch Metrics Data](https://
 1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).
 	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
 	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s).
-2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+2. Configure any firewall rules in front of Splunk to receive data from Amazon Data Firehose.
 	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
 	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
 	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
@@ -38,7 +38,7 @@ These instructions are for configuring [Amazon CloudWatch Metrics Data](https://
 	- Make sure to enable indexer acknowledgment.
 	- Leave the sourcetype to `Automatic`.  The Lambda function will set the sourcetype before sending it to Firehose.
 	- Select the index(es) you want the data to be sent to.
-	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- Amazon Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 4. Deploy the [CloudWatchmetrics-Firehose-Resources/cwMetricsToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/CloudWatchmetrics-Firehose-Resources/cwMetricsToSplunk.yml) CloudFormation template in each region, in each account you want to collect CloudWatch Metrics data from.  This may mean you need to deploy this CloudFormation template multiple times.  This template will create the necessary resources to stream CloudWatch Metrics data to Firehose, transform the events to be formatted correctly, then send them onto Splunk.  These parameters need to be changed from the default values:
@@ -116,9 +116,9 @@ aws cloudformation create-stack --region us-west-2 --stack-name cwmetrics-to-spl
 	4. That the Lambda transformation function is executing by going to the Lambda function in the AWS Console, clicking the "Monitor" tab, then the "Metrics" sub-tab and looking at the "Invocations" pane.
 	5. That the Lambda function is executing successfully by going to the Lambda function in the AWS Console, clicking the "Monitor" tab, then the "Metrics" sub-tab and looking at the "Error count and success rate (%)" pane.
 	6. That the Lambda function isn't producing errors by going to the Lambda function in the AWS Console, clicking the "Monitor" tab,  clicking "View logs in CloudWatch", then checking the events in the Log streams.
-	7. That the Kinesis Data Firehose is receiving records by going to the Amazon Kinesis delivery stream in the AWS Console, clicking the "Monitoring" tab if it's not selected, and viewing the "Incoming records" pane.
-	8. That the Kinesis Data Firehose is sending records to Splunk by going to the Amazon Kinesis delivery stream in the AWS Console, clicking the "Monitoring" tab if it's not selected, and viewing the "Delivery to Splunk success" pane.  You can also view the "Destination error logs" pane on that same page.
+	7. That the Amazon Data Firehose is receiving records by going to the Firehose delivery stream in the AWS Console, clicking the "Monitoring" tab if it's not selected, and viewing the "Incoming records" pane.
+	8. That the Amazon Data Firehose is sending records to Splunk by going to the Firehose delivery stream in the AWS Console, clicking the "Monitoring" tab if it's not selected, and viewing the "Delivery to Splunk success" pane.  You can also view the "Destination error logs" pane on that same page.
 	9. That there are no errors related to ingestion in Splunk.
 	10. That any firewall ports are open from Firehose to Splunk.
-- **Not all of the events are getting to Splunk or Kinesis Data Firehose is being throttled.**
-	- Kinesis Data Firehose has a number of [quotas](https://docs.aws.amazon.com/firehose/latest/dev/limits.html) associated with each Firehose.  You can check whether you're being throttled by navigating to the monitoring tab in the AWS console for the Firehose and checking if the "Throttled records (Count)" value is greater than zero.  If the Firehose is being throttled, you can use the [Amazon Kinesis Data Firehose Limits form](https://console.aws.amazon.com/support/home#/case/create?issueType=service-limit-increase&limitType=service-code-kinesis-firehose) to request that quota be increased.
+- **Not all of the events are getting to Splunk or Amazon Data Firehose is being throttled.**
+	- Amazon Data Firehose has a number of [quotas](https://docs.aws.amazon.com/firehose/latest/dev/limits.html) associated with each Firehose.  You can check whether you're being throttled by navigating to the monitoring tab in the AWS console for the Firehose and checking if the "Throttled records (Count)" value is greater than zero.  If the Firehose is being throttled, you can use the [Kinesis Firehose Service quota increase form](https://console.aws.amazon.com/support/home#/case/create?issueType=service-limit-increase&limitType=service-code-kinesis-firehose) to request that quota be increased.

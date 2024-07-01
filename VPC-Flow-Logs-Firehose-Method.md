@@ -2,7 +2,7 @@
 
 ## VPC Flow Logs Firehose Method Overview
 
-VPC Flow Logs can be [sent directly to a Kinesis Data Firehose](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-firehose.html), bypassing CloudWatch Logs or S3 before sending events to Splunk.  The advantage of this is primarily cost savings, but the disadvantage is that the only copy of the VPC Flow Logs will exist in Splunk.  In the event that the Firehose cannot reach Splunk, events are sent to an S3 backsplash bucket for later retrieval.
+VPC Flow Logs can be [sent directly to a Amazon Data Firehose](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-firehose.html), bypassing CloudWatch Logs or S3 before sending events to Splunk.  The advantage of this is primarily cost savings, but the disadvantage is that the only copy of the VPC Flow Logs will exist in Splunk.  In the event that the Firehose cannot reach Splunk, events are sent to an S3 backsplash bucket for later retrieval.
 
 Visual overview: 
 [![](https://mermaid.ink/img/pako:eNpdkEtLxDAUhf_K5a4UZlbuKrjoPBhQURhx08zi0ty2IWlS8lBkOv_d2FocXCXnO4cccs5YO8lYYOtp6OCtvBdWxI-hboz7NK4N1fvrBvZZwFNWpx9Xy6Z6VJaDCrClSLBXnjsXeHLDYJLV1XE6ZnJXUq0zp9BVN0sY_iCUqdYcb0__utfrh9z1W5nFeNhtxvn9K_hioSFlkmcIbKWyLUQHc_943Y0r7Nn3pGT-71lYAIGx454FFvkqyWuBwl5yjlJ0xy9bYxF94hWmQVLkraI8U79Alio6_zzvN824BHeTg0VDJvDlG0CggRA?type=png)](https://mermaid.live/edit#pako:eNpdkEtLxDAUhf_K5a4UZlbuKrjoPBhQURhx08zi0ty2IWlS8lBkOv_d2FocXCXnO4cccs5YO8lYYOtp6OCtvBdWxI-hboz7NK4N1fvrBvZZwFNWpx9Xy6Z6VJaDCrClSLBXnjsXeHLDYJLV1XE6ZnJXUq0zp9BVN0sY_iCUqdYcb0__utfrh9z1W5nFeNhtxvn9K_hioSFlkmcIbKWyLUQHc_943Y0r7Nn3pGT-71lYAIGx454FFvkqyWuBwl5yjlJ0xy9bYxF94hWmQVLkraI8U79Alio6_zzvN824BHeTg0VDJvDlG0CggRA)
@@ -11,7 +11,7 @@ Mermaid code of visual overview:
 ```
 graph TB;
 	vpcflowlogs[VPC Flow Logs]
-	kdf[Kinesis Data Firehose]
+	kdf[Amazon Data Firehose]
 	splunk[Splunk]
 	s3Backsplash[(Firehose Backsplash Bucket)]
 	vpcflowlogs-->kdf
@@ -34,7 +34,7 @@ These instructions are for configuring [AWS VPC Flow Logs](https://docs.aws.amaz
 1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).
 	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
 	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s).
-2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+2. Configure any firewall rules in front of Splunk to receive data from Amazon Data Firehose.
 	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
 	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
 	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
@@ -43,7 +43,7 @@ These instructions are for configuring [AWS VPC Flow Logs](https://docs.aws.amaz
 	- Set the source name override to something descriptive such as `aws_vpc_flow_logs`.
 	- Set the sourcetype to `aws:cloudwatchlogs:vpcflow`.
 	- Select the index you want the data to be sent to.
-	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- Amazon Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 4. Deploy the [VPCFlowLogs-Firehose-Resources/kdfToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/VPCFlowLogs-Firehose-Resources/kdfToSplunk.yml) CloudFormation Template in each region in each account that VPC Flow Logs need to be collected from.  This will create the necessary resources to receive the VPC Flow Logs and send them to Splunk over HEC.   Specifically for VPC Flow Logs to be sent to Splunk, these parameters need to be set:
@@ -52,8 +52,8 @@ These instructions are for configuring [AWS VPC Flow Logs](https://docs.aws.amaz
 		- For non-Splunk Cloud deployments, consult with your Splunk Architect or Splunk Admin.
 	- splunkHECToken: The value of the HEC token from step 3
 	- stage: If this is going into production, set this to something like `prod`
-5. Configure VPC Flow Logs to be sent to the Kinesis Data Firehose deployed in step 4.  Example code is available here: [VPCFlowLogs-Firehose-Resources/vpcFlowLogsToKDF.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/VPCFlowLogs-Firehose-Resources/vpcFlowLogsToKDF.yml).  Specifically with this CloudFormation template, the following parameters need to be set:
-	- kdfArn: The ARN of the Kinesis Data Firehose configured in step 4.
+5. Configure VPC Flow Logs to be sent to the Amazon Data Firehose deployed in step 4.  Example code is available here: [VPCFlowLogs-Firehose-Resources/vpcFlowLogsToKDF.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/VPCFlowLogs-Firehose-Resources/vpcFlowLogsToKDF.yml).  Specifically with this CloudFormation template, the following parameters need to be set:
+	- kdfArn: The ARN of the Amazon Data Firehose configured in step 4.
 	- vpcFlowLogResourceId: The ID of the subnet, network interface, or VPC for which you want to create a flow log. Taken straight from the parameter named `resourceId` in the AWS documentation.
 	- vpcFlowLogResourceType: The type of resource for which to create the flow log. Select NetworkInterface if you specified an ENI for vpcFlowLogResourceId, "Subnet" if you specified a subnet ID for vpcFlowLogResourceId, or "VPC" if you specified a VPC ID for vpcFlowLogResourceId"
 	- stage: If this is going into production, set this to something like `prod`
@@ -74,11 +74,11 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflow-t
 
 ## Uninstallation Instructions
 
-1. For each VPC Flow Log configuration, remove the Flow Log or point it to a destination that is not Kinesis Data Firehose.
+1. For each VPC Flow Log configuration, remove the Flow Log or point it to a destination that is not Amazon Data Firehose.
 2. Empty the bucket named `{{accountId}}-{{region}}-vpcflowlog-firehose-backsplash-bucket` of all files.
 3. Delete the CloudFormation stack that deployed the resources in kdfToSplunk.yml.
 4. Delete the HEC token that was deployed to Splunk to ingest the data.
-5. Remove any firewall exceptions that were created for Kinesis Data Firehose to send to Splunk over HEC.
+5. Remove any firewall exceptions that were created for Amazon Data Firehose to send to Splunk over HEC.
 
 ## Troubleshooting
 
@@ -93,5 +93,5 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-vpcflow-t
 	3. That the event source (ex GuardDuty or Security Hub) are generating events and sending to CloudWatch Events.
 	4. That there are no errors related to ingestion in Splunk.
 	5. That any firewall ports are open from Firehose to Splunk.
-- **Not all of the events are getting to Splunk or Kinesis Data Firehose is being throttled.**
-	- Kinesis Data Firehose has a number of [quotas](https://docs.aws.amazon.com/firehose/latest/dev/limits.html) associated with each Firehose.  You can check whether you're being throttled by navigating to the monitoring tab in the AWS console for the Firehose and checking if the "Throttled records (Count)" value is greater than zero.  If the Firehose is being throttled, you can use the [Amazon Kinesis Data Firehose Limits form](https://console.aws.amazon.com/support/home#/case/create?issueType=service-limit-increase&limitType=service-code-kinesis-firehose) to request that quota be increased.
+- **Not all of the events are getting to Splunk or Amazon Data Firehose is being throttled.**
+	- Amazon Data Firehose has a number of [quotas](https://docs.aws.amazon.com/firehose/latest/dev/limits.html) associated with each Firehose.  You can check whether you're being throttled by navigating to the monitoring tab in the AWS console for the Firehose and checking if the "Throttled records (Count)" value is greater than zero.  If the Firehose is being throttled, you can use the [Kinesis Firehose Service quota increase form](https://console.aws.amazon.com/support/home#/case/create?issueType=service-limit-increase&limitType=service-code-kinesis-firehose) to request that quota be increased.

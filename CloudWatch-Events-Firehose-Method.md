@@ -2,10 +2,10 @@
 
 ## CloudWatch Events Firehose Method Overview
 
-Some AWS services generate events that can be retrieved with [Amazon CloudWatch Events](https://docs.aws.amazon.com/AmazonCloudWatch/latest/events/WhatIsCloudWatchEvents.html), sent onto other destinations such as [Amazon Kinesis Data Firehose](https://aws.amazon.com/kinesis/data-firehose/), then sent onto Splunk from Firehose over the HTTP Event Collector (HEC).  In the event that the Firehose cannot reach Splunk, events are sent to an S3 backsplash bucket for later retrieval.
+Some AWS services generate events that can be retrieved with [Amazon CloudWatch Events](https://docs.aws.amazon.com/AmazonCloudWatch/latest/events/WhatIsCloudWatchEvents.html), sent onto other destinations such as [Amazon Data Firehose](https://aws.amazon.com/firehose/), then sent onto Splunk from Firehose over the HTTP Event Collector (HEC).  In the event that the Firehose cannot reach Splunk, events are sent to an S3 backsplash bucket for later retrieval.
 
 Visual overview: 
-[![](https://mermaid.ink/img/pako:eNpNkMFqwzAMhl9F-LRBe9otgx3SZgx22CGDHeIehK00xokdbHljNH33eUlDc5L1-Rf60EUor0kU4hxw7OCzfJZOcvQpKGqqb3IM9dyc_rn6mVFsDr1PGr6QVQcLmv-tbpt34yiaCEdkhFcTqPNxmY5jn5xt6rks5KlEZTPH2DUPaxjuEMqkLPHj6W6137-sGluljPP2m0RuprfqMC0bN_DDQYumT4EgktPGnYE9LEbT1kbsxEBhQKPzbS7SAUjBHQ0kRZGfGoOVQrprzqVRI1OlDfsgihb7SDuBiX3965QoOCRaQ0eD-c7DLXX9A8Pji80)](https://mermaid.live/edit#pako:eNpNkMFqwzAMhl9F-LRBe9otgx3SZgx22CGDHeIehK00xokdbHljNH33eUlDc5L1-Rf60EUor0kU4hxw7OCzfJZOcvQpKGqqb3IM9dyc_rn6mVFsDr1PGr6QVQcLmv-tbpt34yiaCEdkhFcTqPNxmY5jn5xt6rks5KlEZTPH2DUPaxjuEMqkLPHj6W6137-sGluljPP2m0RuprfqMC0bN_DDQYumT4EgktPGnYE9LEbT1kbsxEBhQKPzbS7SAUjBHQ0kRZGfGoOVQrprzqVRI1OlDfsgihb7SDuBiX3965QoOCRaQ0eD-c7DLXX9A8Pji80)
+[![](https://mermaid.ink/img/pako:eNpNkE1rwzAMhv-K8GmD9rRbCoOlTdll9JDBDnEPwlYak8QO_tjYmv73efZCc7L0SEYP75UJI4kV7GJx6uC93HHNvTPBCmqqT9Ie6tSc_7j4Ssg1-8EECR_oRQcZpTnKtnkZ8cdoOKBHOCpLnXH5s5uGoPumTk8mTyWKPnJ0XfOwLMMdQhlET_7xfJfabp8Xi7VRxPH4v0Ns5tdqP-eLK3jS0KIagiVwpKXSF_AGstG8tmEbNpIdUckYzZVrAM58RyNxVsRSou054_oW9zB4U39rwQpvA21YmCR6OiiMiY4LJKm8sW856pT4slilCStaHBzdfgGHUZF_?type=png)](https://mermaid.live/edit#pako:eNpNkE1rwzAMhv-K8GmD9rRbCoOlTdll9JDBDnEPwlYak8QO_tjYmv73efZCc7L0SEYP75UJI4kV7GJx6uC93HHNvTPBCmqqT9Ie6tSc_7j4Ssg1-8EECR_oRQcZpTnKtnkZ8cdoOKBHOCpLnXH5s5uGoPumTk8mTyWKPnJ0XfOwLMMdQhlET_7xfJfabp8Xi7VRxPH4v0Ns5tdqP-eLK3jS0KIagiVwpKXSF_AGstG8tmEbNpIdUckYzZVrAM58RyNxVsRSou054_oW9zB4U39rwQpvA21YmCR6OiiMiY4LJKm8sW856pT4slilCStaHBzdfgGHUZF_)
 
 
 Mermaid code of visual overview:
@@ -13,13 +13,13 @@ Mermaid code of visual overview:
 graph TB;
 	source[Event Source]
 	cwEvents[Cloud Watch Events]
-	kdf[Kinesis Data Firehose]
+	adf[Amazon Data Firehose]
 	splunk[Splunk]
 	s3Backsplash[(Firehose Backsplash Bucket)]
 	source-->cwEvents
-	cwEvents-->kdf
-	kdf-->|HEC|splunk
-	kdf-->|On failure sending to Splunk|s3Backsplash
+	cwEvents-->adf
+	adf-->|HEC|splunk
+	adf-->|On failure sending to Splunk|s3Backsplash
 ```
 
 ## Splunk Dashboard
@@ -37,7 +37,7 @@ These instructions are for configuring [Amazon GuardDuty](https://aws.amazon.com
 1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).
 	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
 	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s).
-2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+2. Configure any firewall rules in front of Splunk to receive data from Amazon Data Firehose.
 	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
 	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
 	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
@@ -71,7 +71,7 @@ These instructions are for configuring [AWS Security Hub](https://aws.amazon.com
 1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).
 	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
 	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s).
-2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+2. Configure any firewall rules in front of Splunk to receive data from Amazon Data Firehose.
 	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
 	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
 	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
@@ -108,7 +108,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name securityHubFindi
 	- The logType is `securityhub` if you deployed using the Security Hub instructions.
 3. Delete the CloudFormation stack that deployed the resources in sourceToSplunk.yml.
 4. Delete the HEC token that was deployed to Splunk to ingest the data.
-5. Remove any firewall exceptions that were created for Kinesis Data Firehose to send to Splunk over HEC.
+5. Remove any firewall exceptions that were created for Amazon Data Firehose to send to Splunk over HEC.
 
 ## Troubleshooting
 
@@ -123,5 +123,5 @@ aws cloudformation create-stack --region us-west-2 --stack-name securityHubFindi
 	3. That the event source (ex GuardDuty or Security Hub) are generating events and sending to CloudWatch Events.
 	4. That there are no errors related to ingestion in Splunk.
 	5. That any firewall ports are open from Firehose to Splunk.
-- **Not all of the events are getting to Splunk or Kinesis Data Firehose is being throttled.**
-	- Kinesis Data Firehose has a number of [quotas](https://docs.aws.amazon.com/firehose/latest/dev/limits.html) associated with each Firehose.  You can check whether you're being throttled by navigating to the monitoring tab in the AWS console for the Firehose and checking if the "Throttled records (Count)" value is greater than zero.  If the Firehose is being throttled, you can use the [Amazon Kinesis Data Firehose Limits form](https://console.aws.amazon.com/support/home#/case/create?issueType=service-limit-increase&limitType=service-code-kinesis-firehose) to request that quota be increased.
+- **Not all of the events are getting to Splunk or Amazon Data Firehose is being throttled.**
+	- Amazon Data Firehose has a number of [quotas](https://docs.aws.amazon.com/firehose/latest/dev/limits.html) associated with each Firehose.  You can check whether you're being throttled by navigating to the monitoring tab in the AWS console for the Firehose and checking if the "Throttled records (Count)" value is greater than zero.  If the Firehose is being throttled, you can use the [Kinesis Firehose Service quota increase form](https://console.aws.amazon.com/support/home#/case/create?issueType=service-limit-increase&limitType=service-code-kinesis-firehose) to request that quota be increased.

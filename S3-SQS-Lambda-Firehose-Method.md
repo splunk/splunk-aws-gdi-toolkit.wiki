@@ -6,7 +6,7 @@
 Many services can send logs to S3 buckets, including internal AWS services such as [CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html).  Using this method of taking objects (files) with events from S3, sending object metadata to SQS, using a Lambda function to retrieve the object (file) in S3, sending the events to Firehose, then sending them to Splunk can be a cost-effective, scalable, serverless, event-driven way to send events to Splunk.
 
 Visual overview:
-[![](https://mermaid.ink/img/pako:eNp1Uk1PwzAM_StWTkPaTrsVicPYJiRAMMqt3SFL3Da0TUrigNC6_076Aa2QyCWR_fzei-0zE0Yii1hueVPA6_Y61Sm59caLEilZxGsYnlfHVEM4IcVF6ZqKuyJZ7JXFwjiEKTjDB6J3l8SHGA4ePfaRitcnyZOH_oK914KU0X2qlFlyrzQ65WDLKWRH9uPc02p10z6iczxHMBrM6Q0FwbOnNoiNmh1mVLBIVuEHOuh81EOhawcbk6FZhcQK6Q8ePgvU0FgjQgDlr9TM06QXXHd6mar-EQpmX1AYKzecRNGGf_dkTeV1mcT9NfTK5LHxVmBXFCbRf3KUHBvWZe52t-1QPIxoDD9pyLiqvEVwqKXSOZCBgb6dj5EtWY225kqGPTh3HCmjAmtMWRSektsyZam-BJxvJCfcSUXGsijjlcMl455M_KUFi8h6_AFtFQ87VY-oyze0h-DB)](https://mermaid.live/edit#pako:eNp1Uk1PwzAM_StWTkPaTrsVicPYJiRAMMqt3SFL3Da0TUrigNC6_076Aa2QyCWR_fzei-0zE0Yii1hueVPA6_Y61Sm59caLEilZxGsYnlfHVEM4IcVF6ZqKuyJZ7JXFwjiEKTjDB6J3l8SHGA4ePfaRitcnyZOH_oK914KU0X2qlFlyrzQ65WDLKWRH9uPc02p10z6iczxHMBrM6Q0FwbOnNoiNmh1mVLBIVuEHOuh81EOhawcbk6FZhcQK6Q8ePgvU0FgjQgDlr9TM06QXXHd6mar-EQpmX1AYKzecRNGGf_dkTeV1mcT9NfTK5LHxVmBXFCbRf3KUHBvWZe52t-1QPIxoDD9pyLiqvEVwqKXSOZCBgb6dj5EtWY225kqGPTh3HCmjAmtMWRSektsyZam-BJxvJCfcSUXGsijjlcMl455M_KUFi8h6_AFtFQ87VY-oyze0h-DB)
+[![](https://mermaid.ink/img/pako:eNp1Uk1PwzAM_StRTkPaTrsVCYmxTRyYYJRbu4OXuG1om5R8gGDdfydNCquQyCWR_fzec-wTZYojTWipoavIy_o6l7k1y5VjNdpsli5JfF4dckn88SlgtekaMFU22wqNlTJILsEJ3hO9mSzdp2Tv0GGINNAeOWQP4SJbJ5kVSoYU8CK7beFLSbIG65Mj-WFqabG46XdoDJRIPFAdX5FZ8uRs77VGyQEzCmi0WuA7GjLYaGOh6aOLi59JBccG7R88-ahQkk4r5gPIf6Umni563vWgV4jmHyFv9hmZ0nwFllW9bzuQdY2TdZaGK36VKlPlNMOhyA8iNDlKjv81ZO43d30sjhMaw4-SFCAap5EYlFzIklhFIn0_nSKd0xZ1C4L7NTgNHDm1FbaY08Q_Oeg6p7k8exw4q9JPyWhitcM5dR0Hi2sBfntamhTQGB9FLqzSu7hXYb1-kJuQGYHnb0CI5r4?type=png)](https://mermaid.live/edit#pako:eNp1Uk1PwzAM_StRTkPaTrsVCYmxTRyYYJRbu4OXuG1om5R8gGDdfydNCquQyCWR_fzec-wTZYojTWipoavIy_o6l7k1y5VjNdpsli5JfF4dckn88SlgtekaMFU22wqNlTJILsEJ3hO9mSzdp2Tv0GGINNAeOWQP4SJbJ5kVSoYU8CK7beFLSbIG65Mj-WFqabG46XdoDJRIPFAdX5FZ8uRs77VGyQEzCmi0WuA7GjLYaGOh6aOLi59JBccG7R88-ahQkk4r5gPIf6Umni563vWgV4jmHyFv9hmZ0nwFllW9bzuQdY2TdZaGK36VKlPlNMOhyA8iNDlKjv81ZO43d30sjhMaw4-SFCAap5EYlFzIklhFIn0_nSKd0xZ1C4L7NTgNHDm1FbaY08Q_Oeg6p7k8exw4q9JPyWhitcM5dR0Hi2sBfntamhTQGB9FLqzSu7hXYb1-kJuQGYHnb0CI5r4)
 
 
 Mermaid code of visual overview:
@@ -16,16 +16,16 @@ graph TD;
     s3Backsplash[(Firehose Backsplash Bucket)]
 	sqs[SQS Queue]
 	lambda[Lambda Function]
-	kdf[Kinesis Data Firehose]
+	adf[Amazon Data Firehose]
 	s3Bucket-->|Message on object Put|sqs
 	sqs-->|Lambda retrieves SQS messages|lambda
 	lambda-->|Lambda deletes SQS messages when processed|sqs
 	s3Bucket-->|Lambda retireves files|lambda
-	lambda-->|PutRecordBatch|kdf
+	lambda-->|PutRecordBatch|adf
 	splunk[Splunk]
 	logSource-->|S3 Put|s3Bucket
-	kdf-->|HEC|splunk
-    kdf-->|On failure sending to Splunk|s3Backsplash
+	adf-->|HEC|splunk
+    adf-->|On failure sending to Splunk|s3Backsplash
 ```
 
 ## S3-SQS-Lambda-Firehose Method Detailed steps:
@@ -68,7 +68,7 @@ These instructions are for configuring [AWS CloudTrail](https://docs.aws.amazon.
 1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).
 	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
 	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s).
-2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+2. Configure any firewall rules in front of Splunk to receive data from Amazon Data Firehose.
 	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
 	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
 	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
@@ -76,7 +76,7 @@ These instructions are for configuring [AWS CloudTrail](https://docs.aws.amazon.
 	- Make sure to enable indexer acknowledgment.
 	- Leave the sourcetype to `Automatic`.  The Lambda function will set the sourcetype before sending it to Firehose.
 	- Select the index(es) you want the data to be sent to.
-	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- Amazon Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 4. Deploy the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) CloudFormation Template.  This will create the necessary resources to pick up the CloudTrail events in an S3 bucket and send them to Splunk.  Specifically for CloudTrail events to be sent to Splunk, these parameters need to be changed from the default values:
@@ -119,7 +119,7 @@ These instructions are for configuring [AWS VPC Flow Logs](https://docs.aws.amaz
 1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).
 	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
 	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s).
-2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+2. Configure any firewall rules in front of Splunk to receive data from Amazon Data Firehose.
 	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
 	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
 	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
@@ -127,7 +127,7 @@ These instructions are for configuring [AWS VPC Flow Logs](https://docs.aws.amaz
 	- Make sure to enable indexer acknowledgment.
 	- Leave the sourcetype to `Automatic`.  The Lambda function will set the sourcetype before sending it to Firehose.
 	- Select the index(es) you want the data to be sent to.
-	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- Amazon Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 4. Deploy the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) CloudFormation Template.  This will create the necessary resources to pick up the VPC Flow Logs in an S3 bucket and send them to Splunk.  Specifically for VPC Flow Logs to be sent to Splunk, these parameters need to be changed from the default values:
@@ -193,7 +193,7 @@ These instructions are for configuring [AWS ELB Access Logs](https://docs.aws.am
 1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).
 	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
 	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s).
-2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+2. Configure any firewall rules in front of Splunk to receive data from Amazon Data Firehose.
 	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
 	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
 	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
@@ -201,7 +201,7 @@ These instructions are for configuring [AWS ELB Access Logs](https://docs.aws.am
 	- Make sure to enable indexer acknowledgment.
 	- Leave the sourcetype to `Automatic`.  The Lambda function will set the sourcetype before sending it to Firehose.
 	- Select the index(es) you want the data to be sent to.
-	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- Amazon Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 4. Deploy the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) CloudFormation Template, once per-region (but not per-account per-region) you want to ingest logs from.  This will create the necessary resources to pick up the ELB Access Logs in an S3 bucket and send them to Splunk.  Specifically for ELB Access Logs to be sent to Splunk, these parameters need to be changed from the default values:
@@ -249,7 +249,7 @@ These instructions are for configuring [AWS Cost and Usage (CUR) reports](https:
 Even though Billing Cost and Usage reports are written to S3 in CSV, when using the parameters recommended below the Lambda function will re-write the event to JSON and remove any null fields.
 
 
-1. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+1. Configure any firewall rules in front of Splunk to receive data from Amazon Data Firehose.
 	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
 	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
 	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
@@ -257,7 +257,7 @@ Even though Billing Cost and Usage reports are written to S3 in CSV, when using 
 	- Make sure to enable indexer acknowledgment.
 	- Leave the sourcetype to `Automatic`.  The Lambda function will set the sourcetype before sending it to Firehose.
 	- Select the index(es) you want the data to be sent to.
-	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- Amazon Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 3. Deploy the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) CloudFormation Template, once per-region (but not per-account per-region) you want to ingest logs from.  This will create the necessary resources to pick up the cost and usage reports in an S3 bucket and send them to Splunk.  Specifically for the CUR files to be sent to Splunk, these parameters need to be changed from the default values:
@@ -304,7 +304,7 @@ aws cloudformation create-stack --region us-east-1 --stack-name splunk-billingcu
 
 These instructions are for configuring [Route 53 resolver query logs](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-query-logs.html) to be sent to Splunk after being placed in an S3 bucket.  Route 53 query logs show DNS requests and responses made from within a VPC by sources such as EC2 instances, ECS/EKS containers, and Lambda functions.  These logs can be useful for identifying malicious activity associated with DNS events.
 
-1. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+1. Configure any firewall rules in front of Splunk to receive data from Amazon Data Firehose.
 	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
 	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
 	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
@@ -312,7 +312,7 @@ These instructions are for configuring [Route 53 resolver query logs](https://do
 	- Make sure to enable indexer acknowledgment.
 	- Leave the sourcetype to `Automatic`.  The Lambda function will set the sourcetype before sending it to Firehose.
 	- Select the index(es) you want the data to be sent to.
-	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- Amazon Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 3. Package and deploy the [ta_route53](https://github.com/splunk/splunk-aws-gdi-toolkit/tree/main/S3-SQS-Lambda-Firehose-Resources/ta_route53) add-on that is bundled in this application.
@@ -371,7 +371,7 @@ These instructions are for configuring [S3 Server Access logs](https://docs.aws.
 1. Install the [Splunk Add-on for Amazon Web Services (AWS)](https://splunkbase.splunk.com/app/1876/).
 	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
 	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s).
-2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+2. Configure any firewall rules in front of Splunk to receive data from Amazon Data Firehose.
 	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
 	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
 	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
@@ -379,7 +379,7 @@ These instructions are for configuring [S3 Server Access logs](https://docs.aws.
 	- Make sure to enable indexer acknowledgment.
 	- Leave the sourcetype to `Automatic`.  The Lambda function will set the sourcetype before sending it to Firehose.
 	- Select the index(es) you want the data to be sent to.
-	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- Amazon Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 4. Deploy the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) CloudFormation Template, per-account and per-region you want to collect the logs from.  This will create the necessary resources to pick up the log files in an S3 bucket and send them to Splunk.  Specifically for the the S3 server access log files to be sent to Splunk, these parameters need to be changed from the default values:
@@ -421,7 +421,7 @@ These instructions are for configuring events from a log type to be sent to Splu
 	- If there is a TA for these logs, Install the TA [SplunkBase](https://splunkbase.splunk.com/).
 	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
 	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s).
-2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+2. Configure any firewall rules in front of Splunk to receive data from Amazon Data Firehose.
 	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
 	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
 	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
@@ -429,7 +429,7 @@ These instructions are for configuring events from a log type to be sent to Splu
 	- Make sure to enable indexer acknowledgment.
 	- Leave the sourcetype to `Automatic`.  The Lambda function will set the sourcetype before sending it to Firehose.
 	- Select the index(es) you want the data to be sent to.
-	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- Amazon Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 4. Deploy the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) CloudFormation Template.  This will create the necessary resources to pick up the logs in an S3 bucket and send them to Splunk.  Specifically for custom log types to be sent to Splunk, these parameters need to be changed from the default values:
@@ -497,7 +497,7 @@ These instructions are for configuring events from parquet files in S3 to be sen
 	- If there is a TA for these logs, Install the TA [SplunkBase](https://splunkbase.splunk.com/).
 	- If you use Splunk Cloud, install the add-on on the ad-hoc search head or ad-hoc search head cluster.
 	- If you do not use Splunk Cloud, install this add-on on the HEC endpoint (probably either the indexer(s) or heavy forwarder), your indexer(s), and your search head(s).
-2. Configure any firewall rules in front of Splunk to receive data from AWS Kinesis Data Firehose.
+2. Configure any firewall rules in front of Splunk to receive data from Amazon Data Firehose.
 	- Reference the [AWS documentation](https://docs.aws.amazon.com/firehose/latest/dev/controlling-access.html#using-iam-splunk-vpc) for the IP ranges required.  Make sure to add the IP ranges from the region you'll be deploying the CloudFormation to.
 	- If you use Splunk Cloud, you'll want to add the relevant IP range(s) to the HEC feature in the IP allowlist.
 	- If you do not use Splunk Cloud, you'll need to consult with your Splunk Architect, Splunk Admin, and/or network team to determine which firewall rules to change and where.
@@ -505,7 +505,7 @@ These instructions are for configuring events from parquet files in S3 to be sen
 	- Make sure to enable indexer acknowledgment.
 	- Leave the sourcetype to `Automatic`.  The Lambda function will set the sourcetype before sending it to Firehose.
 	- Select the index(es) you want the data to be sent to.
-	- AWS Kinesis Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
+	- Amazon Data Firehose does check the format of the tokens, so we recommend letting Splunk generate this rather than setting it manually through inputs.conf.
 	- If you use Splunk Cloud, follow [these instructions](https://docs.splunk.com/Documentation/SplunkCloud/latest/Data/UsetheHTTPEventCollector#Create_an_Event_Collector_token_on_Splunk_Cloud_Platform)
 	- If you do not use Splunk Cloud, the HEC token will need to be created on the Splunk instance that will be receiving this data (probably either the indexer(s) or a heavy forwarder).  Instructions for this can be found [here](https://docs.splunk.com/Documentation/Splunk/latest/Data/UsetheHTTPEventCollector).
 4. Deploy the [S3-SQS-Lambda-Firehos-Resources/eventsInS3ToSplunk.yml](https://github.com/splunk/splunk-aws-gdi-toolkit/blob/main/S3-SQS-Lambda-Firehose-Resources/eventsInS3ToSplunk.yml) CloudFormation Template.  This will create the necessary resources to pick up the logs in an S3 bucket and send them to Splunk.  Specifically for custom log types to be sent to Splunk, these parameters need to be changed from the default values:
@@ -547,7 +547,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-parquet-t
 	- The logType is `route53` if you deployed using the ELB Access Logs instructions.
 3. Delete the CloudFormation stack that deployed the resources to configure ingestion to S3.
 4. Delete the HEC token that was deployed to Splunk to ingest the data.
-5. Remove any firewall exceptions that were created for Kinesis Data Firehose to send to Splunk over HEC.
+5. Remove any firewall exceptions that were created for Firehose to send to Splunk over HEC.
 
 
 ## FAQ
@@ -618,8 +618,8 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-parquet-t
 	- delineated-epoch: Where a delineated file (eg comma-dilineated file) has a timestamp in [Unix epoch](https://en.wikipedia.org/wiki/Unix_time) format.
 - UTC is the only supported time zone as it is the one true timezone for machines.
 - CloudTrail-Digest files are explicitly blocked from being ingested.
-- [Amazon Kinesis Data Firehose](https://aws.amazon.com/kinesis/data-firehose/) was used to take advantage of the automatic retries when sending to Splunk, send failed events to an S3 bucket so they aren't lost, and indexer acknowledgement to make sure the event is successfully sent to Splunk.
-- Each event must be smaller than 1000KiB.  This is a limit in Kinesis Data Firehose.
+- [Amazon Data Firehose](https://aws.amazon.com/firehose/) was used to take advantage of the automatic retries when sending to Splunk, send failed events to an S3 bucket so they aren't lost, and indexer acknowledgement to make sure the event is successfully sent to Splunk.
+- Each event must be smaller than 1000KiB.  This is a limit in Amazon Data Firehose.
 - Firehose is sending to the Splunk event endpoint so that the indexers do less work parsing the data, and the same HEC token can be re-used for multiple sourcetype + index combinations.
 - The AWS Account ID and region are specified everywhere to have a uniform naming structure for all of the resources created via CloudFormation, and because S3 buckets need to be globally (across every single AWS account) unique.  Using the AWS account ID was an easy way to guarantee unique bucket names.
 - Event-driven architecture to only use resources when needed.
@@ -643,10 +643,10 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-parquet-t
 	5. That the Lambda function is executing by going to the Lambda function in the AWS Console, clicking the "Monitor" tab, then the "Metrics" sub-tab and looking at the "Invocations" pane.
 	6. That the Lambda function is executing successfully by going to the Lambda function in the AWS Console, clicking the "Monitor" tab, then the "Metrics" sub-tab and looking at the "Error count and success rate (%)" pane.
 	7. That the Lambda function isn't producing errors by going to the Lambda function in the AWS Console, clicking the "Monitor" tab,  clicking "View logs in CloudWatch", then checking the events in the Log streams.
-	8. That the Kinesis Data Firehose is receiving records by going to the Amazon Kinesis delivery stream in the AWS Console, clicking the "Monitoring" tab if it's not selected, and viewing the "Incoming records" pane.
-	9. That the Kinesis Data Firehose is sending records to Splunk by going to the Amazon Kinesis delivery stream in the AWS Console, clicking the "Monitoring" tab if it's not selected, and viewing the "Delivery to Splunk success" pane.  You can also view the "Destination error logs" pane on that same page.
+	8. That the Amazon Data Firehose is receiving records by going to the Firehose delivery strema in the AWS Console, clicking the "Monitoring" tab if it's not selected, and viewing the "Incoming records" pane.
+	9. That the Amazon Data Firehose is sending records to Splunk by going to the Firehose delivery strema in the AWS Console, clicking the "Monitoring" tab if it's not selected, and viewing the "Delivery to Splunk success" pane.  You can also view the "Destination error logs" pane on that same page.
 	10. That there are no errors related to ingestion in Splunk.
 	11. That any firewall ports are open from Firehose to Splunk.
 	12. If you're deploying the billingCURToS3.yml file, make sure you're deploying it to us-east-1.
-- **Not all of the events are getting to Splunk or Kinesis Data Firehose is being throttled.**
-	- Kinesis Data Firehose has a number of [quotas](https://docs.aws.amazon.com/firehose/latest/dev/limits.html) associated with each Firehose.  You can check whether you're being throttled by navigating to the monitoring tab in the AWS console for the Firehose and checking if the "Throttled records (Count)" value is greater than zero.  If the Firehose is being throttled, you can use the [Amazon Kinesis Data Firehose Limits form](https://console.aws.amazon.com/support/home#/case/create?issueType=service-limit-increase&limitType=service-code-kinesis-firehose) to request that quota be increased.
+- **Not all of the events are getting to Splunk or Amazon Data Firehose is being throttled.**
+	- Amazon Data Firehose has a number of [quotas](https://docs.aws.amazon.com/firehose/latest/dev/limits.html) associated with each Firehose.  You can check whether you're being throttled by navigating to the monitoring tab in the AWS console for the Firehose and checking if the "Throttled records (Count)" value is greater than zero.  If the Firehose is being throttled, you can use the [Kinesis Firehose Service quota increase form](https://console.aws.amazon.com/support/home#/case/create?issueType=service-limit-increase&limitType=service-code-kinesis-firehose) to request that quota be increased.
