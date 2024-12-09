@@ -19,13 +19,6 @@ PRs are open, and feel free to reach out to me over the [Splunk Usergroups Slack
 - Send [VPC Flow](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) logs to Splunk without the need for CloudWatch Logs or S3 - https://github.com/splunk/splunk-aws-gdi-toolkit/wiki/VPC-Flow-Logs-Firehose-Method
 - Implement SCDM pre-requistes using CloudFormation - https://github.com/splunk/splunk-aws-gdi-toolkit/wiki/Single-AWS-Account-Ingestion-with-SCDM
 
-## Wiki Index
-- [Single AWS Account Ingestion with SCDM](https://github.com/splunk/splunk-aws-gdi-toolkit/wiki/Single-AWS-Account-Ingestion-with-SCDM)
-- [S3-SQS-Lambda-Firehose Method](https://github.com/splunk/splunk-aws-gdi-toolkit/wiki/S3-SQS-Lambda-Firehose-Method)
-- [CloudWatch-Events-Firehose Method](https://github.com/splunk/splunk-aws-gdi-toolkit/wiki/CloudWatch-Events-Firehose-Method)
-- [CloudWatch-Metrics-Firehose Method](https://github.com/splunk/splunk-aws-gdi-toolkit/wiki/CloudWatch-Metrics-Firehose-Method)
-- [Splunk Cloud Data Manager](https://github.com/splunk/splunk-aws-gdi-toolkit/wiki/Splunk-Cloud-Data-Manager)
-
 ## When to use Splunk Data Manager or Splunk AWS GDI Toolkit
 
 Both the Splunk Cloud Data Manager (SCDM) and the CloudFormation templates in this toolkit can be used to pull in some of the same events form AWS, like CloudTrail events.  The SCDM prioritizes event latency, while the CloudFormation templates here prioritize following AWS best-practices and cost.
@@ -33,7 +26,7 @@ Both the Splunk Cloud Data Manager (SCDM) and the CloudFormation templates in th
 [![](https://mermaid.ink/img/pako:eNp9UsFuwjAM_RUrJyaBdu-kTYhu0zQYhzJNG93BakyJ1iZdkgpBy7_PaYEhDpwSPT8_-72kEZmRJCKRW6zWsIjvUp1659H6wTIJB6zJ0vdNgGundD63eTO2BFtTQwfA-CMBRlGrHXplNKCWt8bClM9Q_zKa3MM-KGTG-bmdetLZtolNJ7JB7cEbKJVWpdoRFGZDNjQGNrCQRI9QYNfV6ySTeDZYvjuCONRmqDEnOwRLK95WZ6Hbrwkmhanlk7Flv9iCyirouM4UrFi7snz7rZVTDPc2HRt6jl8Wr_2ETueKzKEpZDUa3R8zOs-L4fbNtOfmL8MIlNkpgN5qG1xeJYZCe1r3cuQnuf-iGIqS2ICS_NhNqgFSwc5KSkXEV4n2JxWp3jOvrjhwepTKGyuiFRaOhgJrb5KtzkTkbU1HUqyQP055YO3_ANP5170)](https://mermaid.live/edit#pako:eNp9UsFuwjAM_RUrJyaBdu-kTYhu0zQYhzJNG93BakyJ1iZdkgpBy7_PaYEhDpwSPT8_-72kEZmRJCKRW6zWsIjvUp1659H6wTIJB6zJ0vdNgGundD63eTO2BFtTQwfA-CMBRlGrHXplNKCWt8bClM9Q_zKa3MM-KGTG-bmdetLZtolNJ7JB7cEbKJVWpdoRFGZDNjQGNrCQRI9QYNfV6ySTeDZYvjuCONRmqDEnOwRLK95WZ6Hbrwkmhanlk7Flv9iCyirouM4UrFi7snz7rZVTDPc2HRt6jl8Wr_2ETueKzKEpZDUa3R8zOs-L4fbNtOfmL8MIlNkpgN5qG1xeJYZCe1r3cuQnuf-iGIqS2ICS_NhNqgFSwc5KSkXEV4n2JxWp3jOvrjhwepTKGyuiFRaOhgJrb5KtzkTkbU1HUqyQP055YO3_ANP5170)
 
 Mermaid code:
-```mermaid
+```
 graph TD;
 	start([Start here])
 	usingOrg{Are you using AWS Organization and/or Landing Zones?}

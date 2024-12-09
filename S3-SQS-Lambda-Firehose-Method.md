@@ -10,7 +10,7 @@ Visual overview:
 
 
 Mermaid code of visual overview:
-```mermiad
+```
 graph TD;
 	s3Bucket[(S3 Bucket)]
     s3Backsplash[(Firehose Backsplash Bucket)]
@@ -592,6 +592,8 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-parquet-t
 	- For classic load balancers, there is no existing sourcetpye for classic ELB logs, so some field extractions will not work.
 	- For network load balancers, log events will only be generated be generated on load balancers that have a TLS listener and when TLS requests are sent to the load balancer.  This is a [documented limitation](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-access-logs.html) on AWS's side.
 - **Why does the sampleElbToS3.yml CloudFormation Template need to be deployed to us-east-1?**  This is a limitation on AWS's side.  Since billing is a global service, cost and usage reports can only be created in us-east-1.
+- **What if I want to send data to [Edge Processor](https://docs.splunk.com/Documentation/SplunkCloud/latest/EdgeProcessor/AboutEdgeProcessorSolution)?**  The recommended way to get the data to Edge Processor is to set up the architecture defined in [the EP SVA](https://docs.splunk.com/Documentation/SVA/current/Architectures/EdgeProcessor#HTTP_Event_Collector_.28HEC.29), with Firehose acting as the HEC source.  You will need to configure a signed certificate on the load balancer since Amazon Data Firehose requires the destination it's sending to to have a signed certificate and appropriate DNS entry.  The DNS Round Robin architecture could also be used.
+- **What if I want to send data to [Ingest Processor](https://docs.splunk.com/Documentation/SplunkCloud/latest/IngestProcessor/AboutIngestProcessorSolution)?**  To get data to Ingest Processor, first send it to the Splunk Cloud environment like normal, then when creating the pipeline to interact with the data specify a partition that will apply the data being sent from the Splunk AWS GDI Toolkit.  For more information on how to do this, refer to the [Ingest Processor documentation](https://docs.splunk.com/Documentation/SplunkCloud/latest/IngestProcessor/CreatePipeline#Steps).
 - **I have another question.  What should I do?**   Feel free to message me on the community Slack!  I'd love to help.
 
 
