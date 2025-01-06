@@ -627,6 +627,7 @@ aws cloudformation create-stack --region us-west-2 --stack-name splunk-parquet-t
 - Event-driven architecture to only use resources when needed.
 - Chose loosely-coupled, highly-cohesive microservices.
 - Decouple as much as possible to allow for better scaling and troubleshooting.  This was done by having clear demarcation points inside of the microservices such as CloudTrail-->S3, S3-->SQS, Lambda-->Firehose.
+- An [exponential backoff + jitter retry algorithm](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) is used when the Lambda function is unable to send events to Firehose.
 
 
 ## Troubleshooting
